@@ -1,0 +1,11 @@
+Flask==3.0.0
+requests
+supabase>=2.0.0
+python-dotenv
+gunicorn
+openai>=1.0.0
+httpcore>=1.0.0
+websockets>=13.0
+
+pandas>=2.0.0
+openpyxl>=3.1.0

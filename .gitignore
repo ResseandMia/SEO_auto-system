@@ -1,0 +1,26 @@
+# Environment variables
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Data & Uploads
+uploads/
+test_export.xlsx
+test_export_v2.xlsx
+*.db
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

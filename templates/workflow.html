@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workflow - Keywordly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        brand: { 500: '#8b5cf6', 600: '#7c3aed', 50: '#f5f3ff', 100: '#ede9fe' },
+                        surface: { 50: '#f8fafc', 100: '#f1f5f9' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .nav-link { @apply text-slate-500 hover:text-slate-900 font-medium px-3 py-2 text-sm transition-colors; }
+            .nav-link.active { @apply text-brand-600 bg-brand-50 rounded-lg; }
+            .step-dot { @apply w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold text-base transition-all; }
+            .step-line { @apply h-0.5 w-24 bg-slate-200 transition-all; }
+            .glass-panel { @apply bg-white rounded-2xl shadow-sm border border-slate-200; }
+            .input-field { @apply bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-800 w-full focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all; }
+            .btn-primary { @apply bg-brand-600 text-white px-6 py-2.5 rounded-xl font-medium shadow-sm hover:bg-brand-500 transition-all disabled:opacity-50; }
+            .btn-secondary { @apply bg-slate-100 text-slate-700 px-6 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-200 transition-all font-medium disabled:opacity-50; }
+        }
+    </style>
+</head>
+
+<body class="bg-surface-50 text-slate-800 font-sans min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-8">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold">K
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900">Keywordly</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1">
+                    <a href="/" class="nav-link">Dashboard</a>
+                    <a href="/keywords" class="nav-link">Keywords</a>
+                    <a href="/workflow" class="nav-link active">Workflow</a>
+                    <a href="/settings" class="nav-link">Settings</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleTheme()"
+                    class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors">
+                    <svg id="themeIcon" class="w-5 h-5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                        </path>
+                    </svg>
+                    <svg id="themeIconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                </button>
+                <div
+                    class="w-8 h-8 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-bold text-xs">
+                    U</div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-6 py-12">
+
+        <!-- Mode Selector -->
+        <div class="flex justify-center mb-10">
+            <div class="bg-white p-1 rounded-xl flex gap-1 border border-slate-200 shadow-sm cursor-pointer">
+                <div onclick="setMode('research')" id="btn-mode-research"
+                    class="px-6 py-2.5 rounded-lg text-sm font-semibold transition-all text-brand-600 bg-brand-50">
+                    Research & Brief</div>
+                <div onclick="setMode('enrich')" id="btn-mode-enrich"
+                    class="px-6 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-500 hover:text-slate-800">
+                    Content Enrichment</div>
+            </div>
+        </div>
+
+        <!-- Steps Progress -->
+        <div class="flex items-center justify-center mb-12">
+            <div class="flex items-center">
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center gap-2 relative">
+                    <div id="step-dot-1" class="step-dot border-brand-500 bg-brand-50 text-brand-600">1</div>
+                    <span class="absolute top-12 text-xs font-medium text-brand-600 w-24 text-center">Select
+                        Keyword</span>
+                </div>
+                <div id="line-1" class="h-0.5 w-24 bg-slate-200 transition-all"></div>
+
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center gap-2 relative">
+                    <div id="step-dot-2" class="step-dot border-slate-200 text-slate-400 bg-white">2</div>
+                    <span class="absolute top-12 text-xs font-medium text-slate-400 w-24 text-center">Configure &
+                        Run</span>
+                </div>
+                <div id="line-2" class="h-0.5 w-24 bg-slate-200 transition-all"></div>
+
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center gap-2 relative">
+                    <div id="step-dot-3" class="step-dot border-slate-200 text-slate-400 bg-white">3</div>
+                    <span class="absolute top-12 text-xs font-medium text-slate-400 w-24 text-center">Results</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- content container -->
+        <div class="glass-panel p-8 min-h-[400px] relative">
+
+            <!-- STEP 1 -->
+            <div id="step-content-1" class="space-y-6 animate-fade-in">
+                <h2 class="text-2xl font-bold text-slate-900">Select Keyword</h2>
+                <p class="text-slate-500">Choose a keyword to start the <span id="mode-name-text">Research</span>
+                    process.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Select Existing</label>
+                        <select id="keywordSelect" class="input-field appearance-none cursor-pointer">
+                            <option value="">Loading keywords...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Or Create New</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="newKeywordInput" placeholder="Enter keyword" class="input-field">
+                            <button onclick="addNewKeyword()" class="btn-secondary whitespace-nowrap">Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end pt-8">
+                    <button onclick="goToStep(2)" class="btn-primary" id="btn-next-1" disabled>Next Step →</button>
+                </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div id="step-content-2" class="hidden space-y-6 animate-fade-in">
+                <h2 class="text-2xl font-bold text-slate-900">Configuration</h2>
+
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-100 space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">AI Model</label>
+                        <select id="modelSelect" class="input-field">
+                            <option value="">Default (from settings)</option>
+                            <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                            <option value="openai/gpt-4o">GPT-4o</option>
+                            <option value="google/gemini-flash-1.5">Gemini Flash 1.5</option>
+                        </select>
+                    </div>
+
+                    <div id="enrich-inputs" class="hidden space-y-4">
+                        <label class="block text-sm font-medium text-slate-700">Blog Content (Required)</label>
+                        <textarea id="contentInput" class="input-field h-48 font-mono text-sm"
+                            placeholder="# Paste your blog draft here..."></textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <button onclick="goToStep(1)" class="btn-secondary">← Back</button>
+                    <button onclick="runWorkflow()" id="btn-run" class="btn-primary">Execute Workflow</button>
+                </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div id="step-content-3" class="hidden space-y-6 animate-fade-in">
+
+                <!-- Loader with Progress Bar -->
+                <div id="workflowLoader" class="py-12 flex flex-col items-center justify-center text-slate-400">
+                    <div class="w-16 h-16 border-4 border-brand-100 border-t-brand-600 rounded-full animate-spin mb-8">
+                    </div>
+
+                    <h3 class="text-xl font-bold text-slate-900 mb-2" id="loaderTitle">Starting Workflow...</h3>
+                    <p class="text-slate-500 mb-6" id="loaderText">Initializing...</p>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full max-w-md bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                        <div id="progressBar" class="bg-brand-600 h-2.5 rounded-full transition-all duration-500"
+                            style="width: 5%"></div>
+                    </div>
+                </div>
+
+                <!-- Success -->
+                <div id="workflowResult" class="hidden space-y-6">
+                    <div class="flex items-center gap-3 text-emerald-500 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-900">Success!</h2>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 overflow-hidden">
+                        <h3 class="text-lg font-semibold text-slate-900 mb-4">Output</h3>
+                        <div id="result-content" class="prose max-w-none text-slate-700"></div>
+                    </div>
+                    <div class="flex justify-end gap-3 pt-4">
+                        <a href="/keywords" class="btn-secondary">View All Keywords</a>
+                        <button onclick="resetWorkflow()" class="btn-primary">Start New</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- Theme Logic ---
+        function initTheme() {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').classList.add('hidden');
+                document.getElementById('themeIconSun').classList.remove('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('themeIcon').classList.remove('hidden');
+                document.getElementById('themeIconSun').classList.add('hidden');
+            }
+        }
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+                document.getElementById('themeIcon').classList.remove('hidden');
+                document.getElementById('themeIconSun').classList.add('hidden');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+                document.getElementById('themeIcon').classList.add('hidden');
+                document.getElementById('themeIconSun').classList.remove('hidden');
+            }
+        }
+        initTheme();
+
+        // --- Workflow Logic ---
+        let currentMode = 'research';
+        let currentStep = 1;
+        let selectedKeyword = "";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const kwParam = urlParams.get('kw');
+            const modeParam = urlParams.get('mode');
+
+            loadKeywords(kwParam);
+            if (modeParam) setMode(modeParam);
+            else setMode('research');
+        });
+
+        window.setMode = function (mode) {
+            currentMode = mode;
+            const btnRes = document.getElementById('btn-mode-research');
+            const btnEnr = document.getElementById('btn-mode-enrich');
+
+            if (mode === 'research') {
+                btnRes.className = "px-6 py-2.5 rounded-lg text-sm font-semibold transition-all text-brand-600 bg-brand-50 cursor-pointer";
+                btnEnr.className = "px-6 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-500 hover:text-slate-800 cursor-pointer";
+                document.getElementById('mode-name-text').textContent = "Research & Brief";
+                document.getElementById('enrich-inputs').classList.add('hidden');
+            } else {
+                btnEnr.className = "px-6 py-2.5 rounded-lg text-sm font-semibold transition-all text-brand-600 bg-brand-50 cursor-pointer";
+                btnRes.className = "px-6 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-500 hover:text-slate-800 cursor-pointer";
+                document.getElementById('mode-name-text').textContent = "Content Enrichment";
+                document.getElementById('enrich-inputs').classList.remove('hidden');
+            }
+        }
+
+        async function loadKeywords(preSelect) {
+            const select = document.getElementById('keywordSelect');
+            select.innerHTML = '<option value="">Loading...</option>';
+            try {
+                const res = await fetch('/api/keywords');
+                const keywords = await res.json();
+                select.innerHTML = '<option value="">Select a keyword...</option>';
+                keywords.forEach(k => {
+                    const opt = document.createElement('option');
+                    opt.value = k.keyword;
+                    opt.textContent = k.keyword;
+                    select.appendChild(opt);
+                });
+                if (preSelect) {
+                    select.value = preSelect;
+                    selectedKeyword = preSelect;
+                    document.getElementById('btn-next-1').disabled = false;
+                }
+            } catch (e) {
+                console.error(e);
+                select.innerHTML = '<option value="">Error loading keywords</option>';
+            }
+
+            select.addEventListener('change', (e) => {
+                selectedKeyword = e.target.value;
+                document.getElementById('btn-next-1').disabled = !selectedKeyword;
+            });
+        }
+
+        window.addNewKeyword = async function () {
+            const input = document.getElementById('newKeywordInput');
+            const kw = input.value.trim();
+            if (!kw) return;
+
+            const btn = document.querySelector('button[onclick="addNewKeyword()"]');
+            const originalText = btn.innerText;
+            btn.innerText = "Adding...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/keywords', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keyword: kw })
+                });
+                if (res.ok) {
+                    await loadKeywords(kw);
+                    input.value = '';
+                } else {
+                    alert('Failed to add keyword');
+                }
+            } catch (e) {
+                console.error(e);
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        window.goToStep = function (step) {
+            currentStep = step;
+            [1, 2, 3].forEach(i => document.getElementById(`step-content-${i}`).classList.add('hidden'));
+            document.getElementById(`step-content-${step}`).classList.remove('hidden');
+
+            for (let i = 1; i <= 3; i++) {
+                const dot = document.getElementById(`step-dot-${i}`);
+                const line = document.getElementById(`line-${i}`);
+
+                if (i <= step) {
+                    dot.className = "step-dot border-brand-500 bg-brand-50 text-brand-600";
+                    if (line) line.className = "h-0.5 w-24 bg-brand-500 transition-all";
+                } else {
+                    dot.className = "step-dot border-slate-200 text-slate-400 bg-white";
+                    if (line) line.className = "h-0.5 w-24 bg-slate-200 transition-all";
+                }
+            }
+        }
+
+        window.runWorkflow = async function () {
+            const model = document.getElementById('modelSelect').value;
+            const content = document.getElementById('contentInput').value;
+
+            if (currentMode === 'enrich' && !content) {
+                alert('Content is required for enrichment.');
+                return;
+            }
+
+            goToStep(3);
+
+            // Progress Bar Logic
+            const progressBar = document.getElementById('progressBar');
+            const loaderTitle = document.getElementById('loaderTitle');
+            const loaderText = document.getElementById('loaderText');
+
+            progressBar.style.width = '10%';
+
+            const loader = document.getElementById('workflowLoader');
+            const resultArea = document.getElementById('workflowResult');
+            const resultContent = document.getElementById('result-content');
+
+            loader.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+
+            try {
+                if (currentMode === 'research') {
+                    // Update Status
+                    loaderTitle.textContent = "Phase 1: Deep Research";
+                    loaderText.textContent = "Analyzing keyword intent and competition...";
+                    progressBar.style.width = '30%';
+
+                    const res1 = await fetch('/api/research', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ keyword: selectedKeyword, model })
+                    });
+                    if (!res1.ok) throw new Error("Research failed");
+
+                    // Update Status Phase 2
+                    loaderTitle.textContent = "Phase 2: Brief Generation";
+                    loaderText.textContent = "Synthesizing research into a content outline...";
+                    progressBar.style.width = '70%';
+
+                    const res2 = await fetch('/api/brief', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ keyword: selectedKeyword, model })
+                    });
+                    if (!res2.ok) throw new Error("Brief generation failed");
+                    const dataBrief = await res2.json();
+
+                    progressBar.style.width = '100%';
+                    await new Promise(r => setTimeout(r, 500)); // Small delay to see 100%
+
+                    resultContent.innerHTML = marked.parse(dataBrief.data.brief);
+
+                } else {
+                    // Enrich Mode
+                    loaderTitle.textContent = "Content Enrichment";
+                    loaderText.textContent = "Adding media and formatting...";
+                    progressBar.style.width = '50%';
+
+                    const res = await fetch('/api/enrich', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ keyword: selectedKeyword, content, model })
+                    });
+                    if (!res.ok) throw new Error("Enrichment failed");
+
+                    progressBar.style.width = '100%';
+                    await new Promise(r => setTimeout(r, 500));
+
+                    const data = await res.json();
+                    const videoTags = data.data.videos.map(v => `<span class="px-2 py-1 bg-white rounded text-xs border border-slate-200">${v.snippet.title}</span>`).join('');
+
+                    resultContent.innerHTML = `
+                        <div class="mb-4 p-4 bg-slate-100 rounded-lg border border-slate-200">
+                            <strong>Videos Found:</strong>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                ${videoTags}
+                            </div>
+                        </div>
+                        <div class="prose max-w-none">
+                            ${data.data.html}
+                        </div>
+                    `;
+                }
+
+                loader.classList.add('hidden');
+                resultArea.classList.remove('hidden');
+
+            } catch (e) {
+                console.error(e);
+                alert("Workflow failed: " + e.message);
+                goToStep(2);
+            }
+        }
+
+        window.resetWorkflow = function () {
+            goToStep(1);
+            document.getElementById('contentInput').value = '';
+        }
+    </script>
+</body>
+
+</html>

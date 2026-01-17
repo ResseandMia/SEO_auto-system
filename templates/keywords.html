@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keywords - Keywordly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Marked for Brief Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        brand: { 500: '#8b5cf6', 600: '#7c3aed', 50: '#f5f3ff', 100: '#ede9fe' },
+                        surface: { 50: '#f8fafc', 100: '#f1f5f9' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .nav-link { @apply text-slate-500 hover:text-slate-900 font-medium px-3 py-2 text-sm transition-colors; }
+            .nav-link.active { @apply text-brand-600 bg-brand-50 rounded-lg; }
+            .tab-pill { @apply px-4 py-1.5 rounded-full text-sm font-medium text-slate-500 hover:text-slate-800 transition-colors cursor-pointer; }
+            .tab-pill.active { @apply bg-brand-100 text-brand-600; }
+            .btn-primary { @apply bg-brand-600 text-white px-5 py-2 rounded-xl font-medium shadow-sm hover:bg-brand-500 transition-all flex items-center justify-center gap-2; }
+            .btn-secondary { @apply bg-slate-100 text-slate-700 px-5 py-2 rounded-xl font-medium hover:bg-slate-200 transition-all; }
+            .search-input { @apply bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm w-64 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all; }
+        }
+    </style>
+</head>
+
+<body class="bg-surface-50 text-slate-800 font-sans min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-8">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold">K
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-slate-900">Keywordly</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1">
+                    <a href="/" class="nav-link">Dashboard</a>
+                    <a href="/keywords" class="nav-link active">Keywords</a>
+                    <a href="/workflow" class="nav-link">Workflow</a>
+                    <a href="/settings" class="nav-link">Settings</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleTheme()"
+                    class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors">
+                    <svg id="themeIcon" class="w-5 h-5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                        </path>
+                    </svg>
+                    <svg id="themeIconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                </button>
+                <div
+                    class="w-8 h-8 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-bold text-xs">
+                    U</div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+
+        <!-- Page Header -->
+        <div class="flex justify-between items-end mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 mb-2 flex items-center gap-2">Keyword Strategy 🎯</h1>
+                <p class="text-slate-500">Manage your SEO opportunities and track content performance in one place.</p>
+            </div>
+            <button onclick="openAddModal()" class="btn-primary">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                New Keyword
+            </button>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <!-- Tabs (Removed Seed) -->
+            <div class="flex items-center bg-white p-1 rounded-full border border-slate-200 shadow-sm overflow-x-auto"
+                id="statusTabs">
+                <button onclick="filterStatus('all')" class="tab-pill active" data-tab="all">All</button>
+                <button onclick="filterStatus('researched')" class="tab-pill" data-tab="researched">Researched</button>
+                <button onclick="filterStatus('ready')" class="tab-pill" data-tab="ready">Ready</button>
+                <button onclick="filterStatus('published')" class="tab-pill" data-tab="published">Published</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="runBatchResearch()" id="batchResearchBtn"
+                    class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors hidden items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+                        </path>
+                    </svg>
+                    Research Selected
+                </button>
+                <button onclick="openGenerateBlogModal()" id="batchGenerateBtn"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors hidden items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                        </path>
+                    </svg>
+                    Generate Blog
+                </button>
+                <!-- Export Dropdown -->
+                <div class="relative" id="exportDropdownContainer">
+                    <button onclick="toggleExportDropdown()"
+                        class="bg-white hover:bg-slate-50 text-slate-600 px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                        Export
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
+                            </path>
+                        </svg>
+                    </button>
+                    <div id="exportDropdown"
+                        class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-50">
+                        <button onclick="exportResearchData()"
+                            class="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                </path>
+                            </svg>
+                            Research Data
+                        </button>
+                        <button onclick="exportContentBrief()"
+                            class="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                                </path>
+                            </svg>
+                            Content Brief
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search keywords..." class="search-input pl-10"
+                        oninput="filterKeywords()">
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Table Container -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden min-h-[300px]">
+            <table class="w-full text-left">
+                <thead class="bg-white border-b border-slate-100">
+                    <tr>
+                        <th class="px-6 py-4 w-10">
+                            <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()"
+                                class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
+                        </th>
+                        <th class="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider w-1/3">
+                            Keyword</th>
+                        <th class="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Source</th>
+                        <th class="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider text-right">
+                            Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100" id="keywordsTableBody">
+                    <tr>
+                        <td colspan="4" class="px-6 py-12 text-center">
+                            <div class="flex flex-col items-center">
+                                <div
+                                    class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3 text-slate-300">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-slate-500">Loading keywords...</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- Add Keyword Modal -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/20 backdrop-blur-sm" onclick="closeAddModal()"></div>
+        <div
+            class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white rounded-2xl shadow-xl p-6 border border-slate-100 transition-all transform duration-300">
+
+            <!-- Default View -->
+            <div id="addModalContent">
+                <h3 class="text-lg font-bold text-slate-900 mb-4">Add New Keywords</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 mb-1">Keywords</label>
+                        <textarea id="newKeywordInput"
+                            class="w-full h-32 bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                            placeholder="Enter keywords (one per line or comma separated)"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeAddModal()" class="btn-secondary text-sm">Cancel</button>
+                        <button onclick="saveNewKeyword()" class="btn-primary text-sm">Add Keywords</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Success View -->
+            <div id="addModalSuccess" class="hidden text-center py-4">
+                <div
+                    class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Keywords Added!</h3>
+                <p class="text-slate-500 text-sm mb-6">What would you like to do next?</p>
+                <div class="flex flex-col gap-3">
+                    <button onclick="runResearchForNew()" class="btn-primary w-full">
+                        Run Research Logic
+                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </button>
+                    <button onclick="openAddModal()" class="btn-secondary w-full">Add More Keywords</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-slate-900/20 backdrop-blur-sm" onclick="closeResultModal()"></div>
+        <div
+            class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl bg-white rounded-2xl shadow-xl flex flex-col max-h-[85vh] border border-slate-100">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-white rounded-t-2xl z-20">
+                <h3 class="text-lg font-bold text-slate-900" id="resultModalTitle">Results</h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="copyContent()"
+                        class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 border border-slate-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3">
+                            </path>
+                        </svg>
+                        Copy
+                    </button>
+                    <button onclick="closeResultModal()" class="text-slate-400 hover:text-slate-600 ml-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex border-b border-slate-100">
+                <button onclick="switchTab('research')" id="tab-research"
+                    class="flex-1 py-3 text-sm font-medium text-brand-600 border-b-2 border-brand-600 bg-brand-50/50">Research
+                    Data</button>
+                <button onclick="switchTab('brief')" id="tab-brief"
+                    class="flex-1 py-3 text-sm font-medium text-slate-500 hover:text-slate-700">Content Brief</button>
+                <button onclick="switchTab('blog')" id="tab-blog"
+                    class="flex-1 py-3 text-sm font-medium text-slate-500 hover:text-slate-700">Blog Content</button>
+                <button onclick="switchTab('enriched')" id="tab-enriched"
+                    class="flex-1 py-3 text-sm font-medium text-slate-500 hover:text-slate-700">Enriched</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-1 bg-slate-50">
+                <div id="content-research" class="space-y-4">
+                    <div id="json-research-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Formatted Content Inserted Here -->
+                    </div>
+                </div>
+                <div id="content-brief"
+                    class="hidden prose prose-sm max-w-none prose-slate bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <!-- Markdown Content -->
+                </div>
+                <!-- Blog Content Tab -->
+                <div id="content-blog" class="hidden space-y-4">
+                    <!-- SEO Metadata -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <h4
+                            class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z">
+                                </path>
+                            </svg>
+                            SEO Metadata
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs font-medium text-slate-500 uppercase">SEO Title</label>
+                                <p id="blog-seo-title" class="mt-1 text-sm text-slate-800 font-medium">—</p>
+                            </div>
+                            <div>
+                                <label class="text-xs font-medium text-slate-500 uppercase">Word Count</label>
+                                <p id="blog-word-count" class="mt-1 text-sm text-slate-800 font-medium">—</p>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="text-xs font-medium text-slate-500 uppercase">SEO Description</label>
+                                <p id="blog-seo-description" class="mt-1 text-sm text-slate-600">—</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Outline -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4
+                                class="text-sm font-semibold text-slate-600 uppercase tracking-wide flex items-center gap-2">
+                                <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                                </svg>
+                                Article Outline
+                            </h4>
+                            <button onclick="copyBlogOutline()"
+                                class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-1 rounded transition-colors">Copy</button>
+                        </div>
+                        <div id="blog-outline"
+                            class="prose prose-sm max-w-none prose-slate text-slate-700 max-h-60 overflow-y-auto">—
+                        </div>
+                    </div>
+                    <!-- Article -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4
+                                class="text-sm font-semibold text-slate-600 uppercase tracking-wide flex items-center gap-2">
+                                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                    </path>
+                                </svg>
+                                Generated Article
+                            </h4>
+                            <button onclick="copyBlogArticle()"
+                                class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-700 px-2 py-1 rounded transition-colors">Copy
+                                Article</button>
+                        </div>
+                        <div id="blog-article"
+                            class="prose prose-sm max-w-none prose-slate text-slate-700 max-h-96 overflow-y-auto">—
+                        </div>
+                    </div>
+                    <!-- Enrich Button -->
+                    <div class="mt-6 flex items-center justify-center">
+                        <button onclick="enrichContent()" id="btn-enrich"
+                            class="bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z">
+                                </path>
+                            </svg>
+                            <span id="enrich-btn-text">Enrich Content</span>
+                        </button>
+                    </div>
+                </div>
+                <!-- Enriched Content Tab -->
+                <div id="content-enriched" class="hidden space-y-4">
+                    <!-- Enrich Status -->
+                    <div id="enrich-status-bar" class="bg-purple-50 border border-purple-200 rounded-xl p-4 hidden">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="animate-spin w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full">
+                            </div>
+                            <span id="enrich-status-text" class="text-purple-700 font-medium">Processing...</span>
+                        </div>
+                    </div>
+                    <!-- SEO Metadata -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <h4
+                            class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z">
+                                </path>
+                            </svg>
+                            Enrichment Summary
+                        </h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-slate-50 p-3 rounded-lg">
+                                <p class="text-xs text-slate-500">Word Count</p>
+                                <p class="text-lg font-semibold text-slate-800" id="enriched-word-count">—</p>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-lg">
+                                <p class="text-xs text-slate-500">Images</p>
+                                <p class="text-lg font-semibold text-emerald-600" id="enriched-images">—</p>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-lg">
+                                <p class="text-xs text-slate-500">Videos</p>
+                                <p class="text-lg font-semibold text-red-600" id="enriched-videos">—</p>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-lg">
+                                <p class="text-xs text-slate-500">FAQ Items</p>
+                                <p class="text-lg font-semibold text-blue-600" id="enriched-faq-count">—</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Generated Images Gallery -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4
+                                class="text-sm font-semibold text-slate-600 uppercase tracking-wide flex items-center gap-2">
+                                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                    </path>
+                                </svg>
+                                Generated Images
+                                <span class="text-xs text-slate-400">(Not yet uploaded to Shopify)</span>
+                            </h4>
+                        </div>
+                        <div id="enriched-images-gallery" class="grid grid-cols-2 gap-4">
+                            <p class="text-slate-400 col-span-2 text-center py-4">No images generated yet</p>
+                        </div>
+                    </div>
+                    <!-- AI Key Takeaways -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4
+                                class="text-sm font-semibold text-slate-600 uppercase tracking-wide flex items-center gap-2">
+                                <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                AI Key Takeaways
+                            </h4>
+                        </div>
+                        <ul id="enriched-key-takeaways" class="space-y-2 text-slate-700">—</ul>
+                    </div>
+                    <!-- AI FAQ -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4
+                                class="text-sm font-semibold text-slate-600 uppercase tracking-wide flex items-center gap-2">
+                                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                                    </path>
+                                </svg>
+                                AI Generated FAQ
+                            </h4>
+                        </div>
+                        <div id="enriched-faq" class="space-y-4 text-slate-700">—</div>
+                    </div>
+                    <!-- Enriched HTML Preview -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4
+                                class="text-sm font-semibold text-slate-600 uppercase tracking-wide flex items-center gap-2">
+                                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                                </svg>
+                                Enriched HTML Preview
+                            </h4>
+                            <button onclick="copyEnrichedHtml()"
+                                class="text-xs bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-2 py-1 rounded transition-colors">Copy
+                                HTML</button>
+                        </div>
+                        <div id="enriched-html-preview"
+                            class="prose prose-sm max-w-none prose-slate text-slate-700 max-h-96 overflow-y-auto border border-slate-100 rounded-lg p-4">
+                            —</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blog Generation Modal -->
+    <div id="blogModal"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col">
+            <!-- Header -->
+            <div class="flex items-center justify-between p-5 border-b border-slate-100">
+                <h2 class="text-lg font-semibold text-slate-800" id="blogModalTitle">Generate Blog</h2>
+                <button onclick="closeBlogModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mode Selection -->
+            <div id="blogModeSelection" class="p-6">
+                <h3 class="text-sm font-medium text-slate-700 mb-4">选择生成模式</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="startQuickGeneration()"
+                        class="p-6 border-2 border-slate-200 rounded-xl hover:border-emerald-500 hover:bg-emerald-50 transition-all group">
+                        <div
+                            class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center mb-4 group-hover:bg-emerald-200">
+                            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h4 class="font-semibold text-slate-800 mb-2">快速生成</h4>
+                        <p class="text-sm text-slate-500">一键完成所有步骤，自动生成完整博客</p>
+                    </button>
+                    <button onclick="startStepByStepGeneration()"
+                        class="p-6 border-2 border-slate-200 rounded-xl hover:border-brand-500 hover:bg-brand-50 transition-all group">
+                        <div
+                            class="w-12 h-12 bg-brand-100 rounded-lg flex items-center justify-center mb-4 group-hover:bg-brand-200">
+                            <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4">
+                                </path>
+                            </svg>
+                        </div>
+                        <h4 class="font-semibold text-slate-800 mb-2">分步生成</h4>
+                        <p class="text-sm text-slate-500">逐步预览和编辑，精细控制每个环节</p>
+                    </button>
+                </div>
+
+                <!-- Options -->
+                <div class="mt-6 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">语言 Language</label>
+                        <select id="blogLanguage" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                            <option value="English">English</option>
+                            <option value="Chinese">中文</option>
+                            <option value="Spanish">Spanish</option>
+                            <option value="French">French</option>
+                            <option value="German">German</option>
+                            <option value="Japanese">Japanese</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">产品推荐详细程度</label>
+                        <select id="productDetailLevel"
+                            class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+                            <option value="简短提及">简短提及</option>
+                            <option value="中等介绍" selected>中等介绍</option>
+                            <option value="详细介绍">详细介绍</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress View -->
+            <div id="blogProgress" class="p-6 hidden">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                        <svg class="w-5 h-5 text-emerald-600 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-slate-800" id="progressTitle">正在生成...</h4>
+                        <p class="text-sm text-slate-500" id="progressStep">初始化</p>
+                    </div>
+                </div>
+                <div class="space-y-2" id="progressSteps">
+                    <!-- Steps will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Step-by-step Content -->
+            <div id="blogStepContent" class="p-6 hidden overflow-y-auto flex-1">
+                <div class="flex items-center gap-2 mb-4">
+                    <span id="stepBadge" class="px-2 py-1 bg-brand-100 text-brand-700 text-xs font-medium rounded">Step
+                        1</span>
+                    <h4 class="font-medium text-slate-800" id="stepTitle">大纲预览</h4>
+                </div>
+                <div id="stepContentArea"
+                    class="bg-slate-50 border border-slate-200 rounded-lg p-4 min-h-[300px] overflow-y-auto">
+                    <pre id="stepPreview" class="text-sm text-slate-700 whitespace-pre-wrap font-mono"></pre>
+                </div>
+                <div class="flex justify-end gap-3 mt-4">
+                    <button onclick="previousStep()" id="prevStepBtn"
+                        class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg text-sm font-medium hidden">上一步</button>
+                    <button onclick="nextStep()" id="nextStepBtn"
+                        class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-medium">下一步</button>
+                </div>
+            </div>
+
+            <!-- Result View -->
+            <div id="blogResult" class="p-6 hidden overflow-y-auto flex-1">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                    </div>
+                    <h4 class="font-medium text-slate-800">生成完成!</h4>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="bg-slate-50 p-4 rounded-lg">
+                        <label class="text-xs text-slate-500 font-medium">SEO Title</label>
+                        <p class="text-sm text-slate-800 mt-1" id="resultSeoTitle">-</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-lg">
+                        <label class="text-xs text-slate-500 font-medium">Word Count</label>
+                        <p class="text-sm text-slate-800 mt-1" id="resultWordCount">-</p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-lg mb-4">
+                    <label class="text-xs text-slate-500 font-medium">SEO Description</label>
+                    <p class="text-sm text-slate-800 mt-1" id="resultSeoDesc">-</p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg p-4">
+                    <label class="text-xs text-slate-500 font-medium mb-2 block">Article Preview</label>
+                    <div id="resultArticle" class="prose prose-sm max-w-none max-h-[300px] overflow-y-auto"></div>
+                </div>
+                <div class="flex justify-end gap-3 mt-4">
+                    <button onclick="closeBlogModal()"
+                        class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg text-sm font-medium">关闭</button>
+                    <button onclick="copyBlogContent()"
+                        class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-medium">复制文章</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Theme Logic ---
+        function initTheme() {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').classList.add('hidden');
+                document.getElementById('themeIconSun').classList.remove('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('themeIcon').classList.remove('hidden');
+                document.getElementById('themeIconSun').classList.add('hidden');
+            }
+        }
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+                document.getElementById('themeIcon').classList.remove('hidden');
+                document.getElementById('themeIconSun').classList.add('hidden');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+                document.getElementById('themeIcon').classList.add('hidden');
+                document.getElementById('themeIconSun').classList.remove('hidden');
+            }
+        }
+        initTheme();
+
+        // --- App Logic ---
+        let allKeywords = [];
+        let currentFilter = 'all';
+        let currentResearchData = null;
+        let currentBriefData = null;
+        let currentKeyword = null;
+        let lastAddedKeyword = null;
+
+        async function fetchKeywords() {
+            try {
+                const res = await fetch('/api/keywords');
+                allKeywords = await res.json();
+                renderTable();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function filterStatus(status) {
+            currentFilter = status;
+            document.querySelectorAll('.tab-pill').forEach(btn => {
+                if (btn.dataset.tab === status) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            renderTable();
+        }
+
+        function filterKeywords() {
+            renderTable();
+        }
+
+        function renderTable() {
+            const tableBody = document.getElementById('keywordsTableBody');
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+
+            let filtered = allKeywords.filter(k => {
+                const matchesStatus = currentFilter === 'all' || k.status === currentFilter;
+                const matchesSearch = k.keyword.toLowerCase().includes(searchVal);
+                return matchesStatus && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                <td colspan="5" class="px-6 py-12 text-center bg-white">
+                            <div class="flex flex-col items-center">
+                                <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3 text-slate-300">
+                                   <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                </div>
+                                <span class="text-slate-900 font-medium">No keywords found</span>
+                            </div>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tableBody.innerHTML = filtered.map(k => `
+                <tr class="hover:bg-slate-50 group transition-colors">
+                    <td class="px-6 py-4">
+                        <input type="checkbox" onchange="updateBatchState()" value="${k.id || k.keyword}" class="keyword-checkbox w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
+                    </td>
+                    <td class="px-6 py-4 font-medium text-slate-900">${k.keyword}</td>
+                    <td class="px-6 py-4 text-slate-500 text-sm">${k.source || 'manual'}</td>
+                    <td class="px-6 py-4">
+                         <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusStyle(k.status)}">
+                            ${k.status.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right flex justify-end gap-2 text-slate-400">
+                        ${(k.status === 'researched' || k.status === 'ready' || k.status === 'published') ?
+                    `<button onclick="viewResult('${k.keyword}')" class="p-1.5 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors" title="View Results">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            </button>` : ''
+                }
+                        <button onclick="deleteKeyword('${k.keyword}')" class="p-1.5 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100" title="Delete">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusStyle(status) {
+            switch (status) {
+                case 'seed': return 'bg-slate-100 text-slate-600';
+                case 'researched': return 'bg-brand-50 text-brand-600';
+                case 'ready': return 'bg-amber-50 text-amber-600';
+                case 'published': return 'bg-emerald-50 text-emerald-600';
+                default: return 'bg-slate-100 text-slate-600';
+            }
+        }
+
+        // --- View Result Logic ---
+        async function viewResult(kw) {
+            currentKeyword = kw; // Store current keyword for Enrich function
+            document.getElementById('resultModalTitle').innerText = `${kw}`;
+            document.getElementById('resultModal').classList.remove('hidden');
+            switchTab('research');
+
+            const researchContainer = document.getElementById('json-research-container');
+            const briefContainer = document.getElementById('content-brief');
+            researchContainer.innerHTML = '<div class="col-span-2 text-center text-slate-500 py-8">Loading data...</div>';
+            briefContainer.innerHTML = '<p class="text-slate-400">Loading...</p>';
+
+            try {
+                // 从 /api/research/{kw} 获取完整数据
+                const res = await fetch(`/api/research/${encodeURIComponent(kw)}`);
+                if (res.ok) {
+                    const data = await res.json();
+
+                    // Research Data 选项卡 - 显示研究字段
+                    const researchFields = {
+                        main_keyword: data.keyword || kw,
+                        search_intent: data.search_intent,
+                        topic_summary: data.topic_summary,
+                        long_tail_keywords: data.long_tail_keywords,
+                        semantic_subtopics: data.semantic_subtopics,
+                        people_also_ask: data.people_also_ask,
+                        top_competitors: data.top_competitors,
+                        content_gaps: data.content_gaps,
+                        estimated_word_count: data.estimated_word_count,
+                        suggested_format: data.suggested_format
+                    };
+                    currentResearchData = researchFields;
+                    renderResearchData(researchFields);
+
+                    // Content Brief 选项卡 - 显示 Brief 字段
+                    const briefFields = {
+                        main_keyword: data.keyword || kw,
+                        secondary_keyword: data.secondary_keyword,
+                        topic: data.topic,
+                        wordcounts: data.wordcounts,
+                        specific: data.specific
+                    };
+                    currentBriefData = briefFields;
+                    renderBriefData(briefFields);
+
+                    // Blog Content 选项卡 - 显示博客生成内容
+                    renderBlogData({
+                        seo_title: data.seo_title,
+                        seo_description: data.seo_description,
+                        outline: data.outline,
+                        optimized_article: data.optimized_article,
+                        article: data.article,
+                        generation_status: data.generation_status
+                    });
+
+                    // Enriched Content 选项卡 - 加载已保存的 enriched 数据
+                    if (data.enriched_html || data.enriched_status === 'completed') {
+                        loadEnrichedData(data);
+                    } else {
+                        resetEnrichedTab();
+                    }
+
+                } else {
+                    researchContainer.innerHTML = '<div class="col-span-2 text-center text-red-500 py-8">Failed to load research data.</div>';
+                    briefContainer.innerHTML = '<p class="text-slate-400">No brief generated yet.</p>';
+                }
+
+            } catch (e) {
+                console.error(e);
+                researchContainer.innerHTML = '<div class="col-span-2 text-center text-red-500 py-8">Error loading data.</div>';
+            }
+        }
+
+        function loadEnrichedData(data) {
+            // 解析 JSON 字符串字段
+            const parseJson = (str) => {
+                if (!str) return null;
+                if (typeof str === 'object') return str;
+                try { return JSON.parse(str); } catch { return null; }
+            };
+
+            const enrichedData = {
+                enriched_html: data.enriched_html || '',
+                word_count: data.enriched_html ? data.enriched_html.replace(/<[^>]*>/g, '').split(/\s+/).length : 0,
+                images: parseJson(data.body_images) || [],
+                videos: parseJson(data.youtube_videos) || {},
+                ai_content: {
+                    key_takeaways: parseJson(data.ai_key_takeaways) || [],
+                    faq: parseJson(data.ai_faq) || [],
+                    definitions: parseJson(data.ai_definitions) || []
+                },
+                content_analysis: parseJson(data.content_analysis) || {}
+            };
+
+            // 隐藏状态栏
+            document.getElementById('enrich-status-bar').classList.add('hidden');
+
+            // 渲染数据
+            renderEnrichedData(enrichedData);
+        }
+
+        function resetEnrichedTab() {
+            document.getElementById('enrich-status-bar').classList.add('hidden');
+            document.getElementById('enriched-word-count').textContent = '—';
+            document.getElementById('enriched-images').textContent = '—';
+            document.getElementById('enriched-videos').textContent = '—';
+            document.getElementById('enriched-faq-count').textContent = '—';
+            document.getElementById('enriched-key-takeaways').innerHTML = '<li class="text-slate-400">Click "Enrich Content" to generate</li>';
+            document.getElementById('enriched-faq').innerHTML = '<p class="text-slate-400">Click "Enrich Content" to generate</p>';
+            document.getElementById('enriched-html-preview').innerHTML = '<p class="text-slate-400">No enriched content yet</p>';
+            document.getElementById('enriched-images-gallery').innerHTML = '<p class="text-slate-400 col-span-2 text-center py-4">No images generated yet</p>';
+        }
+
+        function renderBriefData(data) {
+            const container = document.getElementById('content-brief');
+            if (!data || (!data.secondary_keyword && !data.topic && !data.specific)) {
+                container.innerHTML = '<p class="text-slate-400">No brief generated yet.</p>';
+                return;
+            }
+
+            let html = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+
+            // Main Keyword
+            if (data.main_keyword) {
+                html += `
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="text-xs font-bold text-slate-400 mb-3 tracking-wider">MAIN KEYWORD</h4>
+                        <p class="text-sm text-slate-600">${data.main_keyword}</p>
+                    </div>`;
+            }
+
+            // Secondary Keyword
+            if (data.secondary_keyword) {
+                html += `
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="text-xs font-bold text-slate-400 mb-3 tracking-wider">SECONDARY KEYWORD</h4>
+                        <p class="text-sm text-slate-600">${data.secondary_keyword}</p>
+                    </div>`;
+            }
+
+            // Topic
+            if (data.topic) {
+                html += `
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm col-span-2">
+                        <h4 class="text-xs font-bold text-slate-400 mb-3 tracking-wider">TOPIC (BLOG TITLE)</h4>
+                        <p class="text-sm text-slate-900 font-medium">${data.topic}</p>
+                    </div>`;
+            }
+
+            // Wordcounts
+            if (data.wordcounts) {
+                html += `
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="text-xs font-bold text-slate-400 mb-3 tracking-wider">WORDCOUNTS</h4>
+                        <p class="text-2xl font-bold text-brand-600">${data.wordcounts}</p>
+                    </div>`;
+            }
+
+            // Specific (full width)
+            if (data.specific) {
+                html += `
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm col-span-2">
+                        <h4 class="text-xs font-bold text-slate-400 mb-3 tracking-wider">SPECIFIC INSTRUCTIONS</h4>
+                        <div class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">${data.specific}</div>
+                    </div>`;
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function renderResearchData(data) {
+            const container = document.getElementById('json-research-container');
+            if (typeof data === 'string') {
+                container.innerHTML = `<div class="col-span-2"><pre class="text-xs font-mono bg-white p-4 rounded-lg border border-slate-200">${data}</pre></div>`;
+                return;
+            }
+
+            let html = '';
+            for (const [key, value] of Object.entries(data)) {
+                const title = key.replace(/_/g, ' ').toUpperCase();
+                let contentHtml = '';
+
+                // If value is array, show as list
+                if (Array.isArray(value)) {
+                    contentHtml = `<ul class="space-y-1">
+                        ${value.map(v => `<li class="text-sm text-slate-600 flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-400 mt-1.5 shrink-0"></span>${v}</li>`).join('')}
+                     </ul>`;
+                } else {
+                    contentHtml = `<p class="text-sm text-slate-600 leading-relaxed">${value}</p>`;
+                }
+
+                // Card Styling
+                html += `
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 hover:border-brand-200 transition-colors shadow-sm">
+                        <h4 class="text-xs font-bold text-slate-400 mb-3 tracking-wider flex items-center gap-2">
+                            ${getIconForKey(key)}
+                            ${title}
+                        </h4>
+                        ${contentHtml}
+                    </div>
+                 `;
+            }
+            container.innerHTML = html;
+        }
+
+        function getIconForKey(key) {
+            // Helper to add icons to the cards
+            if (key.includes('intent')) return `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>`;
+            if (key.includes('competitors')) return `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>`;
+            if (key.includes('themes')) return `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>`;
+            return `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 011.414.586l5.414 5.414a1 1 0 01.586 1.414V19a2 2 0 01-2 2z"></path></svg>`;
+        }
+
+        function copyContent() {
+            const isResearch = !document.getElementById('content-research').classList.contains('hidden');
+            let text = '';
+            if (isResearch) {
+                text = typeof currentResearchData === 'object' ? JSON.stringify(currentResearchData, null, 2) : currentResearchData;
+            } else {
+                text = currentBriefData || '';
+            }
+            if (text) {
+                navigator.clipboard.writeText(text).then(() => alert('Content copied!'));
+            }
+        }
+
+        // Blog content storage
+        let currentBlogData = {};
+
+        function renderBlogData(data) {
+            currentBlogData = data;
+
+            // SEO Title
+            const seoTitleEl = document.getElementById('blog-seo-title');
+            seoTitleEl.textContent = data.seo_title || '—';
+
+            // SEO Description
+            const seoDescEl = document.getElementById('blog-seo-description');
+            seoDescEl.textContent = data.seo_description || '—';
+
+            // Word Count - calculate from optimized_article or article
+            const article = data.optimized_article || data.article || '';
+            const wordCount = article ? article.split(/\s+/).filter(w => w.length > 0).length : 0;
+            document.getElementById('blog-word-count').textContent = wordCount > 0 ? `${wordCount} words` : '—';
+
+            // Outline
+            const outlineEl = document.getElementById('blog-outline');
+            if (data.outline) {
+                // Simple markdown to HTML conversion for display
+                outlineEl.innerHTML = simpleMarkdownToHtml(data.outline);
+            } else {
+                outlineEl.innerHTML = '<p class="text-slate-400">No outline generated yet.</p>';
+            }
+
+            // Article
+            const articleEl = document.getElementById('blog-article');
+            if (data.optimized_article || data.article) {
+                articleEl.innerHTML = simpleMarkdownToHtml(data.optimized_article || data.article);
+            } else {
+                articleEl.innerHTML = '<p class="text-slate-400">No article generated yet.</p>';
+            }
+        }
+
+        function simpleMarkdownToHtml(md) {
+            if (!md) return '';
+            // Basic markdown conversion
+            return md
+                .replace(/^### (.*$)/gim, '<h3 class="text-base font-semibold text-slate-800 mt-4 mb-2">$1</h3>')
+                .replace(/^## (.*$)/gim, '<h2 class="text-lg font-semibold text-slate-800 mt-5 mb-2">$1</h2>')
+                .replace(/^# (.*$)/gim, '<h1 class="text-xl font-bold text-slate-900 mt-6 mb-3">$1</h1>')
+                .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/gim, '<em>$1</em>')
+                .replace(/^\- (.*$)/gim, '<li class="ml-4 list-disc text-slate-600">$1</li>')
+                .replace(/^\d+\. (.*$)/gim, '<li class="ml-4 list-decimal text-slate-600">$1</li>')
+                .replace(/\n\n/g, '</p><p class="mb-3 text-slate-600 leading-relaxed">')
+                .replace(/\n/g, '<br>')
+                .replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" class="text-brand-600 underline" target="_blank">$1</a>');
+        }
+
+        function copyBlogOutline() {
+            if (currentBlogData.outline) {
+                navigator.clipboard.writeText(currentBlogData.outline).then(() => alert('Outline copied!'));
+            } else {
+                alert('No outline to copy.');
+            }
+        }
+
+        function copyBlogArticle() {
+            const article = currentBlogData.optimized_article || currentBlogData.article;
+            if (article) {
+                navigator.clipboard.writeText(article).then(() => alert('Article copied!'));
+            } else {
+                alert('No article to copy.');
+            }
+        }
+
+        // Enriched content storage
+        let currentEnrichedData = {};
+
+        async function enrichContent() {
+            if (!currentKeyword) {
+                alert('No keyword selected');
+                return;
+            }
+
+            const btn = document.getElementById('btn-enrich');
+            const btnText = document.getElementById('enrich-btn-text');
+            const statusBar = document.getElementById('enrich-status-bar');
+            const statusText = document.getElementById('enrich-status-text');
+
+            // Disable button and show loading
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            btnText.textContent = 'Processing...';
+            statusBar.classList.remove('hidden');
+            statusText.textContent = 'Starting enrichment process...';
+
+            // Switch to Enriched tab
+            switchTab('enriched');
+
+            try {
+                const response = await fetch(`/api/keywords/${encodeURIComponent(currentKeyword)}/enrich`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        skip_images: false,
+                        skip_videos: false
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    statusText.textContent = 'Enrichment completed!';
+                    statusBar.classList.add('bg-green-50', 'border-green-200');
+                    statusBar.classList.remove('bg-purple-50', 'border-purple-200');
+                    statusBar.querySelector('div').innerHTML = `
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span class="text-green-700 font-medium">Enrichment completed!</span>
+                    `;
+
+                    // Render the enriched data
+                    renderEnrichedData(result);
+                } else {
+                    throw new Error(result.error || 'Enrichment failed');
+                }
+            } catch (error) {
+                console.error('Enrich error:', error);
+                statusText.textContent = `Error: ${error.message}`;
+                statusBar.classList.add('bg-red-50', 'border-red-200');
+                statusBar.classList.remove('bg-purple-50', 'border-purple-200');
+                statusBar.querySelector('div').innerHTML = `
+                    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    <span class="text-red-700 font-medium">Error: ${error.message}</span>
+                `;
+            } finally {
+                // Reset button
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnText.textContent = 'Enrich Content';
+            }
+        }
+
+        function renderEnrichedData(data) {
+            currentEnrichedData = data;
+
+            // Summary stats
+            document.getElementById('enriched-word-count').textContent = data.word_count || '—';
+
+            const images = data.images || [];
+            const successImages = images.filter(img => img.status === 'success').length;
+            document.getElementById('enriched-images').textContent = successImages > 0 ? `${successImages} ✓` : '0';
+
+            const videos = data.videos || {};
+            document.getElementById('enriched-videos').textContent = videos.video_count || '0';
+
+            const aiContent = data.ai_content || {};
+            const faqCount = (aiContent.faq || []).length;
+            document.getElementById('enriched-faq-count').textContent = faqCount > 0 ? faqCount : '0';
+
+            // Images Gallery
+            const imagesGallery = document.getElementById('enriched-images-gallery');
+            const successfulImages = images.filter(img => img.status === 'success' && img.url);
+            if (successfulImages.length > 0) {
+                imagesGallery.innerHTML = successfulImages.map((img, i) => `
+                    <div class="relative group">
+                        <img src="${img.url}" alt="${img.alt || 'Generated image ' + (i + 1)}" 
+                             class="w-full h-40 object-cover rounded-lg border border-slate-200 cursor-pointer hover:shadow-lg transition-shadow"
+                             onclick="window.open('${img.url}', '_blank')">
+                        <div class="absolute bottom-2 left-2 right-2">
+                            <span class="text-xs bg-black/50 text-white px-2 py-1 rounded">${img.alt || 'Image ' + (i + 1)}</span>
+                        </div>
+                        <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button onclick="navigator.clipboard.writeText('${img.url}').then(() => alert('URL copied!'))" 
+                                    class="bg-white/90 text-slate-700 px-2 py-1 rounded text-xs hover:bg-white">
+                                Copy URL
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                imagesGallery.innerHTML = '<p class="text-slate-400 col-span-2 text-center py-4">No images generated yet</p>';
+            }
+
+            // Key Takeaways
+            const keyTakeaways = aiContent.key_takeaways || [];
+            const keyTakeawaysEl = document.getElementById('enriched-key-takeaways');
+            if (keyTakeaways.length > 0) {
+                keyTakeawaysEl.innerHTML = keyTakeaways.map(t => `
+                    <li class="flex items-start gap-2">
+                        <span class="text-green-500 mt-1">✓</span>
+                        <span>${t.has_stat ? '<strong>' + t.point + '</strong>' : t.point}</span>
+                    </li>
+                `).join('');
+            } else {
+                keyTakeawaysEl.innerHTML = '<li class="text-slate-400">No key takeaways generated</li>';
+            }
+
+            // FAQ
+            const faq = aiContent.faq || [];
+            const faqEl = document.getElementById('enriched-faq');
+            if (faq.length > 0) {
+                faqEl.innerHTML = faq.map(f => `
+                    <div class="border-b border-slate-100 pb-3 mb-3 last:border-0 last:mb-0 last:pb-0">
+                        <p class="font-medium text-slate-800 mb-1">Q: ${f.question}</p>
+                        <p class="text-slate-600">A: ${f.answer}</p>
+                    </div>
+                `).join('');
+            } else {
+                faqEl.innerHTML = '<p class="text-slate-400">No FAQ generated</p>';
+            }
+
+            // HTML Preview
+            const htmlPreview = document.getElementById('enriched-html-preview');
+            if (data.enriched_html) {
+                // Show a safe preview (limit to first 3000 chars)
+                const previewHtml = data.enriched_html.substring(0, 3000) + (data.enriched_html.length > 3000 ? '...' : '');
+                htmlPreview.innerHTML = previewHtml;
+            } else {
+                htmlPreview.innerHTML = '<p class="text-slate-400">No enriched HTML available</p>';
+            }
+        }
+
+        function copyEnrichedHtml() {
+            if (currentEnrichedData.enriched_html) {
+                navigator.clipboard.writeText(currentEnrichedData.enriched_html).then(() => alert('Enriched HTML copied!'));
+            } else {
+                alert('No enriched HTML to copy.');
+            }
+        }
+
+
+        function switchTab(tab) {
+            const tabRes = document.getElementById('tab-research');
+            const tabBrief = document.getElementById('tab-brief');
+            const tabBlog = document.getElementById('tab-blog');
+            const tabEnriched = document.getElementById('tab-enriched');
+            const contentRes = document.getElementById('content-research');
+            const contentBrief = document.getElementById('content-brief');
+            const contentBlog = document.getElementById('content-blog');
+            const contentEnriched = document.getElementById('content-enriched');
+
+            // Reset all tabs
+            const inactiveClass = "flex-1 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-50";
+            const activeClass = "flex-1 py-3 text-sm font-medium text-brand-600 border-b-2 border-brand-600 bg-brand-50/50";
+
+            tabRes.className = inactiveClass;
+            tabBrief.className = inactiveClass;
+            tabBlog.className = inactiveClass;
+            tabEnriched.className = inactiveClass;
+            contentRes.classList.add('hidden');
+            contentBrief.classList.add('hidden');
+            contentBlog.classList.add('hidden');
+            contentEnriched.classList.add('hidden');
+
+            if (tab === 'research') {
+                tabRes.className = activeClass;
+                contentRes.classList.remove('hidden');
+            } else if (tab === 'brief') {
+                tabBrief.className = activeClass;
+                contentBrief.classList.remove('hidden');
+            } else if (tab === 'blog') {
+                tabBlog.className = activeClass;
+                contentBlog.classList.remove('hidden');
+            } else if (tab === 'enriched') {
+                tabEnriched.className = activeClass;
+                contentEnriched.classList.remove('hidden');
+            }
+        }
+        function closeResultModal() {
+            document.getElementById('resultModal').classList.add('hidden');
+        }
+
+        // --- Batch & Export Operations ---
+        function toggleSelectAll() {
+            const master = document.getElementById('selectAllCheckbox');
+            const checkboxes = document.querySelectorAll('.keyword-checkbox');
+            checkboxes.forEach(cb => cb.checked = master.checked);
+            updateBatchState();
+        }
+
+        function updateBatchState() {
+            const checkboxes = document.querySelectorAll('.keyword-checkbox:checked');
+            const batchBtn = document.getElementById('batchResearchBtn');
+            const generateBtn = document.getElementById('batchGenerateBtn');
+            const master = document.getElementById('selectAllCheckbox');
+
+            // Show/hide batch buttons
+            if (checkboxes.length > 0) {
+                batchBtn.classList.remove('hidden');
+                batchBtn.classList.add('flex');
+                generateBtn.classList.remove('hidden');
+                generateBtn.classList.add('flex');
+            } else {
+                batchBtn.classList.add('hidden');
+                batchBtn.classList.remove('flex');
+                generateBtn.classList.add('hidden');
+                generateBtn.classList.remove('flex');
+                master.checked = false;
+            }
+        }
+
+
+        async function runBatchResearch() {
+            const checkboxes = document.querySelectorAll('.keyword-checkbox:checked');
+            if (checkboxes.length === 0) return;
+
+            const btn = document.getElementById('batchResearchBtn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `
+                <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Processing...</span>
+            `;
+
+            // 获取选中的关键词（使用 keyword 而非 id）
+            const keywordsToResearch = [];
+            checkboxes.forEach(cb => {
+                const row = cb.closest('tr');
+                const keywordCell = row.querySelector('td:nth-child(2)');
+                if (keywordCell) {
+                    keywordsToResearch.push(keywordCell.textContent.trim());
+                }
+            });
+
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (const keyword of keywordsToResearch) {
+                try {
+                    btn.querySelector('span').textContent = `Researching: ${keyword}...`;
+
+                    const res = await fetch(`/api/keywords/${encodeURIComponent(keyword)}/research`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({})
+                    });
+
+                    if (res.ok) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                        console.error(`Research failed for ${keyword}`);
+                    }
+                } catch (e) {
+                    errorCount++;
+                    console.error(`Error researching ${keyword}:`, e);
+                }
+            }
+
+            // 恢复按钮状态
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+
+            // 显示结果
+            if (successCount > 0) {
+                alert(`Research completed!\nSuccess: ${successCount}\nFailed: ${errorCount}`);
+            } else {
+                alert(`Research failed for all keywords.`);
+            }
+
+            // 刷新关键词列表
+            loadKeywords();
+        }
+
+        // --- Export Dropdown Functions ---
+        function toggleExportDropdown() {
+            const dropdown = document.getElementById('exportDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // 点击外部关闭下拉菜单
+        document.addEventListener('click', function (e) {
+            const container = document.getElementById('exportDropdownContainer');
+            const dropdown = document.getElementById('exportDropdown');
+            if (container && !container.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        function exportResearchData() {
+            document.getElementById('exportDropdown').classList.add('hidden');
+
+            // 获取选中的关键词
+            const checkboxes = document.querySelectorAll('.keyword-checkbox:checked');
+            const selectedKeywords = [];
+            checkboxes.forEach(cb => {
+                const row = cb.closest('tr');
+                const keywordCell = row.querySelector('td:nth-child(2)');
+                if (keywordCell) {
+                    selectedKeywords.push(keywordCell.textContent.trim());
+                }
+            });
+
+            let url = '/api/research/export';
+            if (selectedKeywords.length > 0) {
+                url += '?keywords=' + encodeURIComponent(selectedKeywords.join(','));
+            }
+
+            window.location.href = url;
+        }
+
+        function exportContentBrief() {
+            document.getElementById('exportDropdown').classList.add('hidden');
+
+            // Get selected IDs
+            const checkboxes = document.querySelectorAll('.keyword-checkbox:checked');
+            const selectedIds = Array.from(checkboxes).map(cb => cb.value);
+
+            let url = '/api/keywords/export';
+            if (selectedIds.length > 0) {
+                url += '?ids=' + encodeURIComponent(selectedIds.join(','));
+            }
+
+            window.location.href = url;
+        }
+
+        // --- Add Keyword Logic ---
+        function openAddModal() {
+            // Reset to default view
+            document.getElementById('addModal').classList.remove('hidden');
+            document.getElementById('addModalContent').classList.remove('hidden');
+            document.getElementById('addModalSuccess').classList.add('hidden');
+        }
+        function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+
+        async function saveNewKeyword() {
+            const input = document.getElementById('newKeywordInput').value.trim();
+            if (!input) return;
+
+            try {
+                const res = await fetch('/api/keywords', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keyword: input })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.added && data.added.length > 0) {
+                        lastAddedKeyword = data.added[0];
+                    } else {
+                        lastAddedKeyword = input.split(',')[0].trim();
+                    }
+
+                    document.getElementById('newKeywordInput').value = '';
+                    fetchKeywords();
+
+                    // Show Success Slide
+                    document.getElementById('addModalContent').classList.add('hidden');
+                    document.getElementById('addModalSuccess').classList.remove('hidden');
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function runResearchForNew() {
+            if (lastAddedKeyword) {
+                window.location.href = `/workflow?kw=${encodeURIComponent(lastAddedKeyword)}`;
+            } else {
+                window.location.href = '/workflow';
+            }
+        }
+
+        async function deleteKeyword(kw) {
+            if (!confirm(`Delete "${kw}"?`)) return;
+            try {
+                await fetch(`/api/keywords/${kw}`, { method: 'DELETE' });
+                fetchKeywords();
+            } catch (e) { console.error(e); }
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchKeywords);
+
+        // ============================================
+        // Blog Generation Functions
+        // ============================================
+
+        let selectedKeywordForBlog = '';
+        let blogGenerationData = {};
+        let currentStep = 1;
+
+        function openGenerateBlogModal() {
+            const checkboxes = document.querySelectorAll('.keyword-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert('请先选择一个关键词');
+                return;
+            }
+            if (checkboxes.length > 1) {
+                alert('博客生成一次只能处理一个关键词，请只选择一个');
+                return;
+            }
+
+            // 获取选中的关键词
+            const row = checkboxes[0].closest('tr');
+            const keywordCell = row.querySelector('td:nth-child(2)');
+            selectedKeywordForBlog = keywordCell.textContent.trim();
+
+            // 重置 modal 状态
+            document.getElementById('blogModalTitle').textContent = `Generate Blog: ${selectedKeywordForBlog}`;
+            document.getElementById('blogModeSelection').classList.remove('hidden');
+            document.getElementById('blogProgress').classList.add('hidden');
+            document.getElementById('blogStepContent').classList.add('hidden');
+            document.getElementById('blogResult').classList.add('hidden');
+
+            blogGenerationData = {};
+            currentStep = 1;
+
+            document.getElementById('blogModal').classList.remove('hidden');
+        }
+
+        function closeBlogModal() {
+            document.getElementById('blogModal').classList.add('hidden');
+        }
+
+        function updateProgress(step, message) {
+            document.getElementById('progressStep').textContent = message;
+        }
+
+        async function startQuickGeneration() {
+            document.getElementById('blogModeSelection').classList.add('hidden');
+            document.getElementById('blogProgress').classList.remove('hidden');
+
+            const language = document.getElementById('blogLanguage').value;
+            const productDetailLevel = document.getElementById('productDetailLevel').value;
+
+            // 显示进度步骤
+            const stepsHtml = `
+                <div id="step-search" class="flex items-center gap-3 p-3 rounded-lg bg-slate-50">
+                    <div class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center">
+                        <svg class="w-3 h-3 text-emerald-600 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-sm text-slate-600">搜索关键词...</span>
+                </div>
+                <div id="step-outline" class="flex items-center gap-3 p-3 rounded-lg">
+                    <div class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center"><span class="text-xs text-slate-500">2</span></div>
+                    <span class="text-sm text-slate-400">生成大纲</span>
+                </div>
+                <div id="step-article" class="flex items-center gap-3 p-3 rounded-lg">
+                    <div class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center"><span class="text-xs text-slate-500">3</span></div>
+                    <span class="text-sm text-slate-400">撰写文章</span>
+                </div>
+                <div id="step-optimize" class="flex items-center gap-3 p-3 rounded-lg">
+                    <div class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center"><span class="text-xs text-slate-500">4</span></div>
+                    <span class="text-sm text-slate-400">优化内容</span>
+                </div>
+                <div id="step-seo" class="flex items-center gap-3 p-3 rounded-lg">
+                    <div class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center"><span class="text-xs text-slate-500">5</span></div>
+                    <span class="text-sm text-slate-400">生成SEO元数据</span>
+                </div>
+            `;
+            document.getElementById('progressSteps').innerHTML = stepsHtml;
+
+            try {
+                updateProgress('search', '正在搜索关键词...');
+
+                const res = await fetch('/api/blog/generate-quick', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        keyword: selectedKeywordForBlog,
+                        language: language,
+                        product_detail_level: productDetailLevel
+                    })
+                });
+
+                const result = await res.json();
+
+                if (result.success) {
+                    blogGenerationData = result;
+                    showBlogResult(result);
+                } else {
+                    alert('生成失败: ' + (result.error || 'Unknown error'));
+                    closeBlogModal();
+                }
+            } catch (e) {
+                console.error(e);
+                alert('生成过程出错');
+                closeBlogModal();
+            }
+        }
+
+        async function startStepByStepGeneration() {
+            document.getElementById('blogModeSelection').classList.add('hidden');
+            document.getElementById('blogProgress').classList.remove('hidden');
+
+            const language = document.getElementById('blogLanguage').value;
+            const productDetailLevel = document.getElementById('productDetailLevel').value;
+
+            updateProgress('outline', '正在生成大纲...');
+
+            try {
+                const res = await fetch('/api/blog/generate-outline', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        keyword: selectedKeywordForBlog,
+                        language: language,
+                        product_detail_level: productDetailLevel
+                    })
+                });
+
+                const result = await res.json();
+
+                if (result.success) {
+                    blogGenerationData = {
+                        outline: result.outline,
+                        search_results: result.search_results,
+                        product_info: result.product_info,
+                        language: language
+                    };
+
+                    // 显示大纲预览
+                    document.getElementById('blogProgress').classList.add('hidden');
+                    document.getElementById('blogStepContent').classList.remove('hidden');
+
+                    document.getElementById('stepBadge').textContent = 'Step 1';
+                    document.getElementById('stepTitle').textContent = '大纲预览';
+                    document.getElementById('stepPreview').textContent = result.outline;
+                    document.getElementById('prevStepBtn').classList.add('hidden');
+                    document.getElementById('nextStepBtn').textContent = '生成文章';
+                    currentStep = 1;
+                } else {
+                    alert('生成大纲失败: ' + (result.error || 'Unknown error'));
+                    closeBlogModal();
+                }
+            } catch (e) {
+                console.error(e);
+                alert('生成过程出错');
+                closeBlogModal();
+            }
+        }
+
+        async function nextStep() {
+            const language = blogGenerationData.language || 'English';
+
+            if (currentStep === 1) {
+                // Step 1 -> 2: 生成文章
+                document.getElementById('blogStepContent').classList.add('hidden');
+                document.getElementById('blogProgress').classList.remove('hidden');
+                updateProgress('article', '正在撰写文章...');
+
+                try {
+                    const res = await fetch('/api/blog/generate-article', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            keyword: selectedKeywordForBlog,
+                            outline: blogGenerationData.outline,
+                            search_results: blogGenerationData.search_results,
+                            product_info: blogGenerationData.product_info,
+                            language: language
+                        })
+                    });
+
+                    const result = await res.json();
+
+                    if (result.success) {
+                        blogGenerationData.article = result.article;
+
+                        document.getElementById('blogProgress').classList.add('hidden');
+                        document.getElementById('blogStepContent').classList.remove('hidden');
+
+                        document.getElementById('stepBadge').textContent = 'Step 2';
+                        document.getElementById('stepTitle').textContent = '文章预览';
+                        document.getElementById('stepPreview').textContent = result.article;
+                        document.getElementById('prevStepBtn').classList.remove('hidden');
+                        document.getElementById('nextStepBtn').textContent = '优化文章';
+                        currentStep = 2;
+                    } else {
+                        alert('生成文章失败: ' + result.error);
+                    }
+                } catch (e) {
+                    console.error(e);
+                    alert('生成过程出错');
+                }
+            } else if (currentStep === 2) {
+                // Step 2 -> 3: 优化文章
+                document.getElementById('blogStepContent').classList.add('hidden');
+                document.getElementById('blogProgress').classList.remove('hidden');
+                updateProgress('optimize', '正在优化文章...');
+
+                try {
+                    const res = await fetch('/api/blog/optimize', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            keyword: selectedKeywordForBlog,
+                            article: blogGenerationData.article,
+                            language: language
+                        })
+                    });
+
+                    const result = await res.json();
+
+                    if (result.success) {
+                        blogGenerationData.optimized_article = result.optimized_article;
+
+                        document.getElementById('blogProgress').classList.add('hidden');
+                        document.getElementById('blogStepContent').classList.remove('hidden');
+
+                        document.getElementById('stepBadge').textContent = 'Step 3';
+                        document.getElementById('stepTitle').textContent = '优化后文章';
+                        document.getElementById('stepPreview').textContent = result.optimized_article;
+                        document.getElementById('nextStepBtn').textContent = '生成SEO元数据';
+                        currentStep = 3;
+                    } else {
+                        alert('优化失败: ' + result.error);
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            } else if (currentStep === 3) {
+                // Step 3 -> 完成: SEO元数据
+                document.getElementById('blogStepContent').classList.add('hidden');
+                document.getElementById('blogProgress').classList.remove('hidden');
+                updateProgress('seo', '正在生成SEO元数据...');
+
+                try {
+                    const res = await fetch('/api/blog/seo-meta', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            keyword: selectedKeywordForBlog,
+                            content: blogGenerationData.optimized_article,
+                            language: language
+                        })
+                    });
+
+                    const result = await res.json();
+
+                    if (result.success) {
+                        blogGenerationData.seo_title = result.seo_title;
+                        blogGenerationData.seo_description = result.seo_description;
+                        blogGenerationData.word_count = blogGenerationData.optimized_article.split(/\s+/).length;
+
+                        showBlogResult(blogGenerationData);
+                    } else {
+                        alert('生成SEO元数据失败: ' + result.error);
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+        }
+
+        function previousStep() {
+            if (currentStep === 2) {
+                document.getElementById('stepBadge').textContent = 'Step 1';
+                document.getElementById('stepTitle').textContent = '大纲预览';
+                document.getElementById('stepPreview').textContent = blogGenerationData.outline;
+                document.getElementById('prevStepBtn').classList.add('hidden');
+                document.getElementById('nextStepBtn').textContent = '生成文章';
+                currentStep = 1;
+            } else if (currentStep === 3) {
+                document.getElementById('stepBadge').textContent = 'Step 2';
+                document.getElementById('stepTitle').textContent = '文章预览';
+                document.getElementById('stepPreview').textContent = blogGenerationData.article;
+                document.getElementById('nextStepBtn').textContent = '优化文章';
+                currentStep = 2;
+            }
+        }
+
+        function showBlogResult(data) {
+            document.getElementById('blogProgress').classList.add('hidden');
+            document.getElementById('blogStepContent').classList.add('hidden');
+            document.getElementById('blogResult').classList.remove('hidden');
+
+            document.getElementById('resultSeoTitle').textContent = data.seo_title || '-';
+            document.getElementById('resultSeoDesc').textContent = data.seo_description || '-';
+            document.getElementById('resultWordCount').textContent = data.word_count || '-';
+
+            // 使用 marked.js 渲染 Markdown
+            const article = data.optimized_article || data.article || '';
+            if (typeof marked !== 'undefined') {
+                document.getElementById('resultArticle').innerHTML = marked.parse(article);
+            } else {
+                document.getElementById('resultArticle').innerHTML = `<pre class="whitespace-pre-wrap">${article}</pre>`;
+            }
+        }
+
+        function copyBlogContent() {
+            const article = blogGenerationData.optimized_article || blogGenerationData.article || '';
+            navigator.clipboard.writeText(article).then(() => {
+                alert('文章已复制到剪贴板!');
+            }).catch(e => {
+                console.error('复制失败:', e);
+            });
+        }
+
+    </script>
+</body>
+
+</html>
