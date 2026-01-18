@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Keywordly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Supabase JS Client (Use unpkg for better availability) -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2.39.7"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            50: '#f5f3ff',
+                            100: '#ede9fe'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 50%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glow-effect {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px rgba(15, 15, 35, 1) inset !important;
+            -webkit-text-fill-color: white !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+    </style>
+</head>
+
+<body class="gradient-bg text-white font-sans min-h-screen">
+
+    <!-- 背景装饰 -->
+    <div class="glow-effect top-0 left-0"></div>
+    <div class="glow-effect bottom-0 right-0"></div>
+
+    <div class="min-h-screen flex">
+
+        <!-- 左侧品牌区域 -->
+        <div class="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 relative overflow-hidden">
+            <!-- Logo -->
+            <div class="flex items-center gap-2 relative z-10">
+                <a href="/" class="flex items-center gap-2">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-brand-500 to-brand-700 rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-brand-500/25">
+                        K
+                    </div>
+                    <span class="text-2xl font-bold tracking-tight">Keywordly</span>
+                </a>
+            </div>
+
+            <!-- 中间内容 -->
+            <div class="relative z-10 max-w-md">
+                <h1 class="text-4xl font-bold mb-6 leading-tight">
+                    Transform Your <span class="gradient-text">SEO Content</span> Strategy
+                </h1>
+                <p class="text-gray-400 text-lg mb-8">
+                    AI-powered content automation that helps you rank higher and convert better.
+                </p>
+
+                <!-- 特性列表 -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-gray-300">AI-powered keyword research</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-gray-300">Smart content generation</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <span class="text-gray-300">One-click Shopify publishing</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部 -->
+            <p class="text-sm text-gray-600 relative z-10">© 2026 Keywordly. All rights reserved.</p>
+
+            <!-- 装饰背景 -->
+            <div class="absolute inset-0 bg-gradient-to-br from-brand-900/20 to-transparent"></div>
+        </div>
+
+        <!-- 右侧登录表单区域 -->
+        <div class="w-full lg:w-1/2 flex items-center justify-center p-8">
+            <div class="w-full max-w-md">
+
+                <!-- 移动端 Logo -->
+                <div class="lg:hidden flex items-center justify-center gap-2 mb-10">
+                    <a href="/" class="flex items-center gap-2">
+                        <div
+                            class="w-10 h-10 bg-gradient-to-br from-brand-500 to-brand-700 rounded-xl flex items-center justify-center text-white font-bold">
+                            K</div>
+                        <span class="text-2xl font-bold">Keywordly</span>
+                    </a>
+                </div>
+
+                <!-- 登录卡片 -->
+                <div class="glass-card rounded-3xl p-8 md:p-10">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold mb-2">Welcome Back</h2>
+                        <p class="text-gray-400">Sign in to your account to continue</p>
+                    </div>
+
+                    <!-- 登录表单 -->
+                    <form id="login-form" class="space-y-5">
+                        <!-- Email -->
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-300 mb-2">Email</label>
+                            <input type="email" id="email" name="email" required placeholder="you@example.com"
+                                class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all">
+                        </div>
+
+                        <!-- Password -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="password" class="block text-sm font-medium text-gray-300">Password</label>
+                                <a href="#" class="text-xs text-brand-400 hover:text-brand-300 transition-colors">Forgot
+                                    password?</a>
+                            </div>
+                            <div class="relative">
+                                <input type="password" id="password" name="password" required placeholder="••••••••"
+                                    class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all pr-12">
+                                <button type="button" onclick="togglePassword()"
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors">
+                                    <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                        </path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Remember me -->
+                        <div class="flex items-center">
+                            <input type="checkbox" id="remember" name="remember"
+                                class="w-4 h-4 rounded border-white/20 bg-white/5 text-brand-600 focus:ring-brand-500 focus:ring-offset-0">
+                            <label for="remember" class="ml-2 text-sm text-gray-400">Remember me for 30 days</label>
+                        </div>
+
+                        <!-- Error Message -->
+                        <div id="error-message"
+                            class="hidden bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-xl px-4 py-3">
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="submit-btn"
+                            class="w-full bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-semibold py-3.5 rounded-xl transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-500/40 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span id="btn-text">Sign In</span>
+                            <svg id="btn-spinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                </path>
+                            </svg>
+                        </button>
+                    </form>
+
+                    <!-- Divider -->
+                    <div class="relative my-8">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-white/10"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-4 bg-transparent text-gray-500">Or continue with</span>
+                        </div>
+                    </div>
+
+                    <!-- Social Login -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <button type="button" onclick="signInWithGoogle()"
+                            class="flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl py-3 transition-all">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24">
+                                <path fill="#4285F4"
+                                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                                <path fill="#34A853"
+                                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                                <path fill="#FBBC05"
+                                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                                <path fill="#EA4335"
+                                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                            </svg>
+                            <span class="text-sm font-medium">Google</span>
+                        </button>
+                        <button type="button" onclick="signInWithGithub()"
+                            class="flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl py-3 transition-all">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                            </svg>
+                            <span class="text-sm font-medium">GitHub</span>
+                        </button>
+                    </div>
+
+                    <!-- 注册链接 -->
+                    <p class="text-center text-sm text-gray-400 mt-8">
+                        Don't have an account?
+                        <a href="/signup" class="text-brand-400 hover:text-brand-300 font-medium transition-colors">Sign
+                            up free</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // 1. 全局错误捕获
+        // ========================================
+        window.onerror = function (msg, url, line, col, error) {
+            console.error("Global Error Caught:", msg, url, line, col, error);
+            return false;
+        };
+
+        // ========================================
+        // 2. UI 交互函数 (优先定义)
+        // ========================================
+        window.togglePassword = function () {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            if (passwordInput && eyeIcon) {
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    eyeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>`;
+                } else {
+                    passwordInput.type = 'password';
+                    eyeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>`;
+                }
+            } else {
+                console.warn("Toggle elements not found");
+            }
+        }
+
+        function setLoading(loading) {
+            const submitBtn = document.getElementById('submit-btn');
+            const btnText = document.getElementById('btn-text');
+            const btnSpinner = document.getElementById('btn-spinner');
+
+            if (!submitBtn) return;
+
+            submitBtn.disabled = loading;
+            if (loading) {
+                if (btnText) btnText.textContent = 'Signing in...';
+                if (btnSpinner) btnSpinner.classList.remove('hidden');
+            } else {
+                if (btnText) btnText.textContent = 'Sign In';
+                if (btnSpinner) btnSpinner.classList.add('hidden');
+            }
+        }
+
+        function showError(message) {
+            const errorMessage = document.getElementById('error-message');
+            if (errorMessage) {
+                errorMessage.textContent = message;
+                errorMessage.classList.remove('hidden');
+                errorMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                alert("Login Error: " + message);
+            }
+        }
+
+        function hideError() {
+            const errorMessage = document.getElementById('error-message');
+            if (errorMessage) errorMessage.classList.add('hidden');
+        }
+
+        // ========================================
+        // 3. 核心逻辑初始化
+        // ========================================
+        let supabase = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log("DOM loaded, initializing App...");
+
+            // 绑定表单提交
+            const form = document.getElementById('login-form');
+            if (form) {
+                form.addEventListener('submit', handleLoginSubmit);
+            } else {
+                console.error("Login form not found in DOM!");
+            }
+
+            // 初始化 Supabase
+            await initSupabase();
+        });
+
+        async function initSupabase() {
+            try {
+                console.log("Initializing Supabase...");
+
+                if (typeof window.supabase === 'undefined') {
+                    console.error('Supabase JS library not loaded!');
+                    console.log("Will use backend API for authentication");
+                    return;
+                }
+
+                if (!window.supabase.createClient) {
+                    console.error('supabase.createClient not available!');
+                    return;
+                }
+
+                try {
+                    const res = await fetch('/api/auth/config');
+                    if (res.ok) {
+                        const config = await res.json();
+                        console.log("Auth config received:", config);
+
+                        if (config.url && config.anon_key) {
+                            supabase = window.supabase.createClient(config.url, config.anon_key);
+                            console.log("✅ Supabase client initialized successfully");
+                        } else {
+                            console.warn("⚠️ Incomplete Supabase config, will use backend fallback");
+                        }
+                    } else {
+                        console.warn("⚠️ Could not fetch auth config, will use backend fallback");
+                    }
+                } catch (configError) {
+                    console.warn("⚠️ Config fetch failed:", configError);
+                }
+
+                await checkSession();
+            } catch (e) {
+                console.error("Supabase initialization failed:", e);
+            }
+        }
+
+        async function checkSession() {
+            if (!supabase) return;
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                if (session) {
+                    console.log("Session active, redirecting...");
+                    window.location.href = '/dashboard';
+                }
+            } catch (e) {
+                console.error("Session check failed", e);
+            }
+        }
+
+        // ========================================
+        // 4. 表单提交处理
+        // ========================================
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            console.log("Login submitted");
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            setLoading(true);
+            hideError();
+
+            try {
+                if (supabase) {
+                    console.log("Attempting Supabase login...");
+                    const { data, error } = await supabase.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
+
+                    if (error) {
+                        console.error("Supabase Login Error:", error);
+                        showError(error.message);
+                        setLoading(false);
+                    } else {
+                        console.log("Login success, redirecting...");
+                        // 立即跳转，不等待
+                        window.location.href = '/dashboard';
+                    }
+                } else {
+                    // API Fallback - 直接允许登录用于开发测试
+                    console.log("Using API Fallback (development mode)...");
+                    const res = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password })
+                    });
+
+                    const data = await res.json();
+
+                    if (data.success) {
+                        console.log("API Login success, redirecting to:", data.redirect || '/dashboard');
+                        window.location.href = data.redirect || '/dashboard';
+                    } else {
+                        showError(data.error || 'Login failed');
+                        setLoading(false);
+                    }
+                }
+            } catch (err) {
+                console.error("Login error:", err);
+                showError('Connection error. Please try again.');
+                setLoading(false);
+            }
+        }
+
+        // ========================================
+        // 5. 社交登录 (挂载到 window)
+        // ========================================
+        window.signInWithGoogle = async function () {
+            if (!supabase) {
+                await initSupabase(); // Retry init
+                if (!supabase) {
+                    alert('Authentication service not connected. Please check your network.');
+                    return;
+                }
+            }
+            try {
+                const { error } = await supabase.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: { redirectTo: window.location.origin + '/dashboard' }
+                });
+                if (error) alert('Google Login Error: ' + error.message);
+            } catch (e) {
+                alert('Detailed Error: ' + e.message);
+            }
+        }
+
+        window.signInWithGithub = async function () {
+            if (!supabase) {
+                await initSupabase();
+                if (!supabase) {
+                    alert('Authentication service not connected. Please check your network.');
+                    return;
+                }
+            }
+            try {
+                const { error } = await supabase.auth.signInWithOAuth({
+                    provider: 'github',
+                    options: { redirectTo: window.location.origin + '/dashboard' }
+                });
+                if (error) alert('GitHub Login Error: ' + error.message);
+            } catch (e) {
+                alert('Detailed Error: ' + e.message);
+            }
+        }
+    </script>
+</body>
+
+</html>

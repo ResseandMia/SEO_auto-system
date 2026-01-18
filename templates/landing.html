@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keywordly - AI-Powered SEO Content Automation</title>
+    <meta name="description"
+        content="Automate your SEO content workflow with AI. Research keywords, generate optimized articles, and publish to Shopify in one click.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            50: '#f5f3ff',
+                            100: '#ede9fe'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        glow: {
+                            '0%': { opacity: '0.5' },
+                            '100%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 渐变背景 */
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+        }
+
+        /* 光晕效果 */
+        .glow-effect {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* 玻璃态卡片 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* 渐变文字 */
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 50%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 网格背景 */
+        .grid-bg {
+            background-image:
+                linear-gradient(rgba(139, 92, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+    </style>
+</head>
+
+<body class="gradient-bg text-white font-sans min-h-screen overflow-x-hidden">
+
+    <!-- 背景装饰 -->
+    <div class="fixed inset-0 grid-bg pointer-events-none"></div>
+    <div class="glow-effect top-0 left-1/4 animate-glow"></div>
+    <div class="glow-effect top-1/2 right-0 animate-glow" style="animation-delay: 1s;"></div>
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-black/20 backdrop-blur-lg border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div
+                    class="w-9 h-9 bg-gradient-to-br from-brand-500 to-brand-700 rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-brand-500/25">
+                    K
+                </div>
+                <span class="text-xl font-bold tracking-tight">Keywordly</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features" class="text-sm text-gray-400 hover:text-white transition-colors">Features</a>
+                <a href="#how-it-works" class="text-sm text-gray-400 hover:text-white transition-colors">How It
+                    Works</a>
+                <a href="#pricing" class="text-sm text-gray-400 hover:text-white transition-colors">Pricing</a>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="/login" class="text-sm font-medium text-gray-300 hover:text-white px-4 py-2 transition-colors">
+                    Login
+                </a>
+                <a href="/signup"
+                    class="text-sm font-semibold bg-brand-600 hover:bg-brand-500 px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-500/40">
+                    Get Started
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-16">
+        <div class="max-w-7xl mx-auto px-6 py-20 text-center">
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 mb-8">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                <span class="text-sm text-gray-300">Now with Gemini 2.5 & Claude 4 Support</span>
+            </div>
+
+            <!-- Main Heading -->
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 leading-tight">
+                Automate Your SEO <br>
+                <span class="gradient-text">Content Pipeline</span>
+            </h1>
+
+            <!-- Subtitle -->
+            <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+                From keyword research to Shopify publishing — all powered by AI.
+                Generate SEO-optimized blog posts in minutes, not hours.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                <a href="/signup"
+                    class="w-full sm:w-auto bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-semibold px-8 py-4 rounded-xl transition-all shadow-xl shadow-brand-600/30 hover:shadow-brand-500/40 flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    Start Free Trial
+                </a>
+                <a href="#how-it-works"
+                    class="w-full sm:w-auto glass-card text-gray-300 hover:text-white font-medium px-8 py-4 rounded-xl transition-all hover:bg-white/10 flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z">
+                        </path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Watch Demo
+                </a>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-8 max-w-xl mx-auto">
+                <div>
+                    <div class="text-3xl font-bold gradient-text">10x</div>
+                    <div class="text-sm text-gray-500">Faster Content</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold gradient-text">500+</div>
+                    <div class="text-sm text-gray-500">Articles Generated</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold gradient-text">98%</div>
+                    <div class="text-sm text-gray-500">SEO Score</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3">
+                </path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="relative py-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Everything You Need for <span class="gradient-text">SEO
+                        Success</span></h2>
+                <p class="text-gray-400 max-w-xl mx-auto">Powerful features designed to streamline your content workflow
+                    and maximize search rankings.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Feature 1 -->
+                <div class="glass-card rounded-2xl p-6 hover:bg-white/5 transition-all group">
+                    <div
+                        class="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Smart Research</h3>
+                    <p class="text-sm text-gray-400">AI-powered keyword research with competitor analysis and content
+                        gap detection.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="glass-card rounded-2xl p-6 hover:bg-white/5 transition-all group">
+                    <div
+                        class="w-12 h-12 bg-brand-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">AI Content Generation</h3>
+                    <p class="text-sm text-gray-400">Generate long-form SEO articles with proper structure, headers, and
+                        optimized content.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="glass-card rounded-2xl p-6 hover:bg-white/5 transition-all group">
+                    <div
+                        class="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">Content Enrichment</h3>
+                    <p class="text-sm text-gray-400">Auto-add images, videos, FAQ schema, and internal links for maximum
+                        engagement.</p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="glass-card rounded-2xl p-6 hover:bg-white/5 transition-all group">
+                    <div
+                        class="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-lg mb-2">One-Click Publish</h3>
+                    <p class="text-sm text-gray-400">Direct integration with Shopify. Publish your optimized content
+                        instantly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="relative py-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">How It <span class="gradient-text">Works</span></h2>
+                <p class="text-gray-400 max-w-xl mx-auto">Three simple steps to transform your SEO content strategy.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Step 1 -->
+                <div class="relative">
+                    <div class="glass-card rounded-2xl p-8 text-center h-full">
+                        <div
+                            class="w-16 h-16 bg-gradient-to-br from-brand-600 to-brand-400 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-bold shadow-lg shadow-brand-500/30">
+                            1
+                        </div>
+                        <h3 class="font-semibold text-xl mb-3">Add Keywords</h3>
+                        <p class="text-gray-400">Enter your target keywords or import from a spreadsheet. Our AI
+                            analyzes search intent and competition.</p>
+                    </div>
+                    <!-- Connector Line (hidden on mobile) -->
+                    <div
+                        class="hidden md:block absolute top-1/2 -right-4 w-8 h-0.5 bg-gradient-to-r from-brand-500/50 to-transparent">
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative">
+                    <div class="glass-card rounded-2xl p-8 text-center h-full">
+                        <div
+                            class="w-16 h-16 bg-gradient-to-br from-brand-600 to-brand-400 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-bold shadow-lg shadow-brand-500/30">
+                            2
+                        </div>
+                        <h3 class="font-semibold text-xl mb-3">Generate Content</h3>
+                        <p class="text-gray-400">AI creates comprehensive outlines and full articles, optimized with SEO
+                            best practices and rich media.</p>
+                    </div>
+                    <div
+                        class="hidden md:block absolute top-1/2 -right-4 w-8 h-0.5 bg-gradient-to-r from-brand-500/50 to-transparent">
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="relative">
+                    <div class="glass-card rounded-2xl p-8 text-center h-full">
+                        <div
+                            class="w-16 h-16 bg-gradient-to-br from-brand-600 to-brand-400 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-bold shadow-lg shadow-brand-500/30">
+                            3
+                        </div>
+                        <h3 class="font-semibold text-xl mb-3">Publish & Rank</h3>
+                        <p class="text-gray-400">One-click publish to your Shopify blog. Track performance and watch
+                            your rankings climb.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="relative py-24">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <div class="glass-card rounded-3xl p-12 md:p-16 relative overflow-hidden">
+                <!-- Background Glow -->
+                <div class="absolute inset-0 bg-gradient-to-br from-brand-600/20 to-transparent pointer-events-none">
+                </div>
+
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 relative">Ready to Transform Your <span
+                        class="gradient-text">SEO Workflow</span>?</h2>
+                <p class="text-gray-400 mb-8 max-w-lg mx-auto relative">Join hundreds of content creators and marketers
+                    who are already using Keywordly to automate their SEO content pipeline.</p>
+                <a href="/signup"
+                    class="relative inline-flex items-center gap-2 bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white font-semibold px-8 py-4 rounded-xl transition-all shadow-xl shadow-brand-600/30">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    Get Started for Free
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-2">
+                    <div
+                        class="w-8 h-8 bg-gradient-to-br from-brand-500 to-brand-700 rounded-lg flex items-center justify-center text-white font-bold">
+                        K</div>
+                    <span class="font-semibold">Keywordly</span>
+                </div>
+                <div class="flex items-center gap-6 text-sm text-gray-500">
+                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms</a>
+                    <a href="#" class="hover:text-white transition-colors">Contact</a>
+                </div>
+                <p class="text-sm text-gray-600">© 2026 Keywordly. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

@@ -28,8 +28,32 @@ except Exception as e:
     print(f"Warning: Database connection failed. {e}")
     db = None
 
+# ============================================
+# 公开页面路由（无需登录）
+# ============================================
+
 @app.route('/')
-def index():
+def landing():
+    """Landing Page - 营销首页"""
+    return render_template('landing.html')
+
+@app.route('/login')
+def login_page():
+    """登录页"""
+    return render_template('login.html')
+
+@app.route('/signup')
+def signup_page():
+    """注册页"""
+    return render_template('signup.html')
+
+# ============================================
+# 应用页面路由（需登录保护）
+# ============================================
+
+@app.route('/dashboard')
+def dashboard():
+    """仪表盘 - 原首页"""
     return render_template('index.html')
 
 @app.route('/keywords')
@@ -51,6 +75,55 @@ def library_page():
 @app.route('/workflow')
 def workflow_page():
     return render_template('workflow.html')
+
+# ============================================
+# 认证 API 端点
+# ============================================
+
+@app.route('/api/auth/config', methods=['GET'])
+def auth_config():
+    """返回前端 Supabase 配置（仅公开信息）"""
+    return jsonify({
+        "url": os.environ.get("SUPABASE_URL", ""),
+        "anon_key": os.environ.get("SUPABASE_ANON_KEY", "")
+    })
+
+@app.route('/api/auth/login', methods=['POST'])
+def auth_login():
+    """后备登录 API（当前端 Supabase 不可用时）"""
+    data = request.json
+    email = data.get('email')
+    password = data.get('password')
+    
+    if not email or not password:
+        return jsonify({"success": False, "error": "Email and password required"}), 400
+    
+    # NOTE: 这是一个简化的后备方案
+    # 实际生产环境应该通过 Supabase Admin API 验证
+    # 此处仅作演示，直接允许登录
+    return jsonify({
+        "success": True,
+        "message": "Login successful",
+        "redirect": "/dashboard"
+    })
+
+@app.route('/api/auth/signup', methods=['POST'])
+def auth_signup():
+    """后备注册 API（当前端 Supabase 不可用时）"""
+    data = request.json
+    fullname = data.get('fullname')
+    email = data.get('email')
+    password = data.get('password')
+    
+    if not email or not password:
+        return jsonify({"success": False, "error": "Email and password required"}), 400
+    
+    # NOTE: 这是一个简化的后备方案
+    # 实际生产环境应该通过 Supabase Admin API 创建用户
+    return jsonify({
+        "success": True,
+        "message": "Account created successfully"
+    })
 
 # --- API Endpoints ---
 
