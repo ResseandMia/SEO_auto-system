@@ -1,0 +1,77 @@
+
+        // --- Modal Logic ---
+        function openAddModal() {
+            document.getElementById('addModal').classList.remove('hidden');
+            document.getElementById('addModalContent').classList.remove('hidden');
+            document.getElementById('addModalSuccess').classList.add('hidden');
+            document.getElementById('newKeywordInput').value = '';
+            document.getElementById('autoPilotCheckbox').checked = false;
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+        }
+
+        async function saveNewKeyword() {
+            const input = document.getElementById('newKeywordInput');
+            const keywords = input.value.split('\n').map(k => k.trim()).filter(k => k);
+            
+            if (keywords.length === 0) {
+                alert('Please enter at least one keyword');
+                return;
+            }
+
+            const btn = document.querySelector('button[onclick="saveNewKeyword()"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'Adding...';
+            btn.disabled = true;
+
+            const addedKeywords = [];
+            let errorCount = 0;
+
+            for (const kw of keywords) {
+                try {
+                    const res = await fetch('/api/keywords', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ keyword: kw })
+                    });
+                    if (res.ok) {
+                        addedKeywords.push(kw);
+                    } else {
+                        errorCount++;
+                    }
+                } catch (e) {
+                    console.error(e);
+                    errorCount++;
+                }
+            }
+
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+
+            if (addedKeywords.length > 0) {
+                // Clear input
+                input.value = '';
+                
+                // Refresh table
+                fetchKeywords();
+
+                // Check Auto-Pilot
+                const runAutoPilot = document.getElementById('autoPilotCheckbox').checked;
+                
+                if (runAutoPilot) {
+                    closeAddModal();
+                    // Small delay to let table refresh
+                    setTimeout(() => {
+                        runBatchPipeline(addedKeywords);
+                    }, 500);
+                } else {
+                    // Show success view inside modal
+                    document.getElementById('addModalContent').classList.add('hidden');
+                    document.getElementById('addModalSuccess').classList.remove('hidden');
+                }
+            } else {
+                alert('Failed to add keywords. They might already exist.');
+            }
+        }

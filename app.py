@@ -13,6 +13,7 @@ from blog_generator import (
     generate_seo_meta
 )
 from content_enricher import enrich_blog_content
+from shopify_publisher import ShopifyPublisher
 
 # Load environment variables
 load_dotenv()
@@ -35,13 +36,21 @@ def index():
 def keywords_page():
     return render_template('keywords.html')
 
-@app.route('/workflow')
-def workflow_page():
-    return render_template('workflow.html')
+@app.route('/tasks')
+def tasks_page():
+    return render_template('tasks.html')
 
 @app.route('/settings')
 def settings_page():
     return render_template('settings.html')
+
+@app.route('/library')
+def library_page():
+    return render_template('library.html')
+
+@app.route('/workflow')
+def workflow_page():
+    return render_template('workflow.html')
 
 # --- API Endpoints ---
 
@@ -253,10 +262,11 @@ def add_keyword():
         return jsonify({"success": False, "error": "Database error"}), 500
     data = request.json
     keyword_input = data.get('keyword')
-    
+    product_url = data.get('product')  # Get optional product URL
+
     if not keyword_input:
         return jsonify({"success": False, "error": "No keyword provided"}), 400
-        
+
     keywords_to_add = []
     if isinstance(keyword_input, str):
         # Support comma separated string or newline separated
@@ -268,13 +278,13 @@ def add_keyword():
             keywords_to_add = [keyword_input.strip()]
     elif isinstance(keyword_input, list):
         keywords_to_add = [k.strip() for k in keyword_input if k]
-        
+
     results = []
     for kw in keywords_to_add:
         if kw:
-            if db.add_keyword(kw):
+            if db.add_keyword(kw, product=product_url):
                 results.append(kw)
-    
+
     if results:
         return jsonify({"success": True, "count": len(results), "added": results})
     else:
@@ -340,11 +350,11 @@ def manage_settings():
     """API to get or update dynamic settings from DB"""
     if not db:
         return jsonify({"error": "Database error"}), 500
-        
+
     if request.method == 'GET':
         settings = db.get_settings()
         return jsonify(settings)
-    
+
     if request.method == 'POST':
         data = request.json
         success_all = True
@@ -352,6 +362,59 @@ def manage_settings():
             if not db.update_setting(key, value):
                 success_all = False
         return jsonify({"success": success_all})
+
+
+@app.route('/api/settings/models', methods=['POST'])
+def save_model_settings():
+    """API to save AI model preferences"""
+    if not db:
+        return jsonify({"success": False, "error": "Database error"}), 500
+
+    data = request.json
+
+    # Save model settings
+    model_settings = {
+        'model_research': data.get('model_research', 'google/gemini-2.5-pro'),
+        'model_enrich': data.get('model_enrich', 'anthropic/claude-3.5-sonnet'),
+        'model_product': data.get('model_product', 'google/gemini-2.5-pro')
+    }
+
+    try:
+        for key, value in model_settings.items():
+            if not db.update_setting(key, value):
+                return jsonify({"success": False, "error": f"Failed to save {key}"}), 500
+
+        return jsonify({"success": True, "message": "Model preferences saved successfully"})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route('/api/settings/shopify', methods=['POST'])
+def save_shopify_settings():
+    """API to save Shopify configuration"""
+    if not db:
+        return jsonify({"success": False, "error": "Database error"}), 500
+
+    data = request.json
+
+    # Save Shopify settings
+    shopify_settings = {
+        'shopify_api_key': data.get('shopify_api_key', ''),
+        'shopify_access_token': data.get('shopify_access_token', ''),
+        'shopify_store_url': data.get('shopify_store_url', ''),
+        'shopify_blog_id': data.get('shopify_blog_id', '')
+    }
+
+    try:
+        for key, value in shopify_settings.items():
+            if value:  # Only save if value is not empty
+                if not db.update_setting(key, value):
+                    return jsonify({"success": False, "error": f"Failed to save {key}"}), 500
+
+        return jsonify({"success": True, "message": "Shopify settings saved successfully"})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
 
 # Placeholder API endpoints for future phases
 # --- Helper Functions ---
@@ -907,6 +970,135 @@ def blog_seo_meta():
     return jsonify({"success": result.get('status') == 'completed', **result})
 
 
+@app.route('/api/keywords/<keyword>/publish', methods=['POST'])
+def publish_keyword(keyword):
+    """Publish enriched content to Shopify."""
+    if not db:
+        return jsonify({"success": False, "error": "Database error"}), 500
+
+    try:
+        # Get Enriched Data
+        research = db.get_research(keyword)
+        if not research:
+             return jsonify({"success": False, "error": "Keyword data not found"}), 404
+             
+        # Check if enriched
+        enriched_html = research.get('enriched_html')
+        if not enriched_html:
+             return jsonify({"success": False, "error": "Content not enriched yet. Please run Enrich first."}), 400
+             
+        # Prepare data
+        title = research.get('seo_title') or research.get('topic') or keyword.title()
+        
+        # Tags: keyword, secondary, topic
+        tags_list = [keyword]
+        if research.get('secondary_keyword'):
+            tags_list.append(research.get('secondary_keyword'))
+        if research.get('topic'):
+             tags_list.append(research.get('topic'))
+        tags = ", ".join(set(tags_list)) # dedupe
+        
+        image_url = research.get('feature_image_url')
+        
+        # Publish
+        publisher = ShopifyPublisher()
+        valid, msg = publisher.verify_credentials()
+        if not valid:
+             return jsonify({"success": False, "error": f"Shopify Auth Error: {msg}. Check .env."}), 500
+             
+        result, error = publisher.publish_article(
+            title=title,
+            author="SEO AI", 
+            tags=tags,
+            body_html=enriched_html,
+            image_url=image_url
+        )
+        
+        if error:
+             return jsonify({"success": False, "error": f"Shopify Publish Failed: {error}"}), 500
+             
+        # Save success
+        db.save_publish_result(keyword, result)
+        
+        return jsonify({"success": True, "data": result})
+
+    except Exception as e:
+        print(f"Publish error: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route('/api/products/sync', methods=['POST'])
+def sync_products():
+    """Sync products from Shopify to Database."""
+    if not db:
+        return jsonify({"success": False, "error": "Database error"}), 500
+    
+    try:
+        publisher = ShopifyPublisher()
+        valid, msg = publisher.verify_credentials()
+        if not valid:
+            return jsonify({"success": False, "error": f"Shopify Auth Error: {msg}"}), 500
+            
+        products, error = publisher.get_all_products()
+        if error:
+            return jsonify({"success": False, "error": error}), 500
+            
+        count = 0
+        for p in products:
+            # Map Shopify data to DB schema
+            image_url = p['images'][0]['src'] if p.get('images') else None
+            
+            product_data = {
+                "shopify_id": p['id'],
+                "title": p['title'],
+                "handle": p['handle'],
+                "description": p['body_html'], # Raw HTML
+                "price": p['variants'][0]['price'] if p.get('variants') else 0,
+                "image_url": image_url,
+                "product_type": p.get('product_type'),
+                "tags": p.get('tags', '').split(', ') if p.get('tags') else [],
+                "status": "active"
+            }
+            if db.save_product(product_data):
+                count += 1
+                
+        return jsonify({"success": True, "count": count, "total_found": len(products)})
+
+    except Exception as e:
+        print(f"Sync error: {e}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route('/api/products', methods=['GET'])
+def get_products():
+    if not db: return jsonify([]), 500
+    products = db.get_all_products()
+    return jsonify(products)
+
+
+@app.route('/api/products/delete', methods=['POST'])
+def delete_products():
+    """
+    Delete products from the library
+    Expects: { "product_ids": [id1, id2, ...] }
+    """
+    if not db:
+        return jsonify({"success": False, "error": "Database error"}), 500
+
+    data = request.json
+    product_ids = data.get('product_ids', [])
+
+    if not product_ids:
+        return jsonify({"success": False, "error": "No product IDs provided"}), 400
+
+    try:
+        deleted_count = db.delete_products(product_ids)
+        return jsonify({
+            "success": True,
+            "deleted_count": deleted_count
+        })
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 # =============================================================================
 # Enrich API Endpoints
 # =============================================================================
@@ -1003,6 +1195,121 @@ def get_enrich_status(keyword):
         "has_ai_content": bool(research.get('ai_key_takeaways') or research.get('ai_faq'))
     })
 
+# --- Pipeline API ---
+from pipeline_manager import PipelineManager
+pipeline_mgr = PipelineManager(db)
 
+@app.route('/api/pipeline/start', methods=['POST'])
+def start_pipeline():
+    """启动 Auto-Pilot Pipeline.
+    
+    Request body:
+        - keywords: 关键词列表，可以是：
+            - 纯字符串列表: ["keyword1", "keyword2"]
+            - 或对象列表: [{"keyword": "kw1", "product_url": "https://...", "detail_level": "简短提及"}]
+    """
+    try:
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+            
+        keywords = data.get('keywords', [])
+        if not keywords:
+            return jsonify({"error": "No keywords provided"}), 400
+            
+        task_ids = []
+        for item in keywords:
+            # 支持两种格式：纯字符串或包含产品信息的对象
+            if isinstance(item, str):
+                kw = item
+                product_url = None
+                detail_level = "中等介绍"
+            else:
+                kw = item.get('keyword', item.get('main_keyword', ''))
+                product_url = item.get('product_url', item.get('product'))
+                detail_level = item.get('detail_level', '中等介绍')
+            
+            if not kw:
+                continue
+                
+            task_id = pipeline_mgr.run_pipeline(kw, product_url, detail_level)
+            if task_id:
+                task_ids.append(task_id)
+                
+        return jsonify({"success": True, "task_ids": task_ids, "message": f"Started {len(task_ids)} tasks"})
+    except Exception as e:
+        print(f"Error starting pipeline: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/pipeline/tasks', methods=['GET'])
+def get_pipeline_tasks():
+    try:
+        tasks = db.get_pipeline_runs(limit=20)
+        return jsonify(tasks)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/pipeline/<task_id>/stop', methods=['POST'])
+def stop_pipeline_task(task_id):
+    """停止正在运行的任务"""
+    try:
+        # 设置停止标志
+        pipeline_mgr.stop_task(task_id)
+        return jsonify({"success": True, "message": "Task stop signal sent"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/pipeline/<task_id>/retry', methods=['POST'])
+def retry_pipeline_task(task_id):
+    """重新执行失败的任务（从头开始）"""
+    try:
+        # 获取任务信息
+        task = db.get_pipeline_run(task_id)
+        if not task:
+            return jsonify({"error": "Task not found"}), 404
+        
+        keyword = task.get('keyword')
+        if not keyword:
+            return jsonify({"error": "No keyword found for this task"}), 400
+        
+        # 重置任务状态
+        db.reset_pipeline_run(task_id, stage="queued", progress=0)
+        
+        # 启动新的 worker
+        pipeline_mgr.retry_pipeline(task_id, keyword)
+        
+        return jsonify({"success": True, "message": "Task retry started"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/pipeline/<task_id>/continue', methods=['POST'])
+def continue_pipeline_task(task_id):
+    """从中断点继续执行任务"""
+    try:
+        # 获取任务信息
+        task = db.get_pipeline_run(task_id)
+        if not task:
+            return jsonify({"error": "Task not found"}), 404
+        
+        keyword = task.get('keyword')
+        current_stage = task.get('stage', 'queued')
+        current_progress = task.get('progress', 0)
+        
+        if not keyword:
+            return jsonify({"error": "No keyword found for this task"}), 400
+        
+        # 更新状态为 running
+        db.update_pipeline_run(task_id, status="running")
+        
+        # 从当前 stage 继续执行
+        pipeline_mgr.continue_pipeline(task_id, keyword, current_stage, current_progress)
+        
+        return jsonify({"success": True, "message": f"Task continuing from {current_stage}"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+# Run App
+import os
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=True)

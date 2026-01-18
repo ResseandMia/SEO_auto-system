@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(findstr /V \"venv\")",
+      "Bash(powershell:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(python -c:*)",
+      "Bash(python:*)",
+      "Bash(.venvScriptspython.exe:*)",
+      "Bash(tasklist:*)"
+    ]
+  }
+}

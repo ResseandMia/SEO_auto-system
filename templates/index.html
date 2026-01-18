@@ -47,7 +47,8 @@
                 <div class="hidden md:flex items-center gap-1">
                     <a href="/" class="nav-link active">Dashboard</a>
                     <a href="/keywords" class="nav-link">Keywords</a>
-                    <a href="/workflow" class="nav-link">Workflow</a>
+                    <a href="/library" class="nav-link">Library</a>
+                    <a href="/tasks" class="nav-link">Tasks</a>
                     <a href="/settings" class="nav-link">Settings</a>
                 </div>
             </div>
@@ -76,9 +77,30 @@
     <main class="max-w-7xl mx-auto px-6 py-8">
 
         <!-- Header -->
-        <div class="mb-10">
-            <h1 class="text-3xl font-bold text-slate-900 mb-2">Welcome back! 👋</h1>
-            <p class="text-slate-500">Here's what's happening with your SEO content today.</p>
+        <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 mb-2">Welcome back! 👋</h1>
+                <p class="text-slate-500">Here's what's happening with your SEO content today.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="/keywords?action=autopilot&mode=single"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    ⚡ Quick Publish
+                </a>
+                <a href="/keywords?action=autopilot&mode=batch"
+                    class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2.5 rounded-xl font-medium shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                        </path>
+                    </svg>
+                    🚀 Batch Publish
+                </a>
+            </div>
         </div>
 
         <!-- API Status Banner (Hidden by default) -->
@@ -165,7 +187,7 @@
             Quick Actions
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
-            <a href="/workflow" class="action-card group">
+            <a href="/keywords?action=add" class="action-card group">
                 <div
                     class="icon-box bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -205,34 +227,20 @@
                     <p class="text-xs text-slate-500">Add media & schema</p>
                 </div>
             </a>
-            <a href="/keywords" class="action-card group">
-                <div
-                    class="icon-box bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
-                        </path>
-                    </svg>
-                </div>
-                <div>
-                    <h4 class="font-semibold text-slate-900">View Assets</h4>
-                    <p class="text-xs text-slate-500">Browse database</p>
-                </div>
-            </a>
-            <a href="/settings" class="action-card group">
+            <button onclick="syncProducts()" class="action-card group text-left" id="sync-products-btn">
                 <div
                     class="icon-box bg-purple-50 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1">
+                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
                         </path>
                     </svg>
                 </div>
                 <div>
-                    <h4 class="font-semibold text-slate-900">Product Link</h4>
-                    <p class="text-xs text-slate-500">Manage links</p>
+                    <h4 class="font-semibold text-slate-900">Sync Products</h4>
+                    <p class="text-xs text-slate-500" id="sync-status">From Shopify</p>
                 </div>
-            </a>
+            </button>
         </div>
 
         <!-- Recent Activity Section -->
@@ -378,6 +386,31 @@
                 case 'ready': return 'bg-amber-50 text-amber-600';
                 case 'published': return 'bg-emerald-50 text-emerald-600';
                 default: return 'bg-slate-100 text-slate-600';
+            }
+        }
+
+        async function syncProducts() {
+            const btn = document.getElementById('sync-products-btn');
+            const status = document.getElementById('sync-status');
+
+            btn.disabled = true;
+            status.textContent = 'Syncing...';
+
+            try {
+                const res = await fetch('/api/products/sync', { method: 'POST' });
+                const data = await res.json();
+
+                if (data.success) {
+                    status.textContent = `✅ ${data.synced_count} products synced`;
+                    setTimeout(() => { status.textContent = 'From Shopify'; }, 3000);
+                } else {
+                    status.textContent = `❌ ${data.error || 'Sync failed'}`;
+                }
+            } catch (e) {
+                console.error(e);
+                status.textContent = '❌ Network error';
+            } finally {
+                btn.disabled = false;
             }
         }
 

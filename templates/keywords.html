@@ -50,7 +50,8 @@
                 <div class="hidden md:flex items-center gap-1">
                     <a href="/" class="nav-link">Dashboard</a>
                     <a href="/keywords" class="nav-link active">Keywords</a>
-                    <a href="/workflow" class="nav-link">Workflow</a>
+                    <a href="/library" class="nav-link">Library</a>
+                    <a href="/tasks" class="nav-link">Tasks</a>
                     <a href="/settings" class="nav-link">Settings</a>
                 </div>
             </div>
@@ -92,39 +93,56 @@
         </div>
 
         <!-- Controls Bar -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <!-- Tabs (Removed Seed) -->
-            <div class="flex items-center bg-white p-1 rounded-full border border-slate-200 shadow-sm overflow-x-auto"
-                id="statusTabs">
-                <button onclick="filterStatus('all')" class="tab-pill active" data-tab="all">All</button>
-                <button onclick="filterStatus('researched')" class="tab-pill" data-tab="researched">Researched</button>
-                <button onclick="filterStatus('ready')" class="tab-pill" data-tab="ready">Ready</button>
-                <button onclick="filterStatus('published')" class="tab-pill" data-tab="published">Published</button>
-            </div>
+        <div class="flex flex-col gap-6 mb-6">
 
-            <div class="flex items-center gap-2">
-                <button onclick="runBatchResearch()" id="batchResearchBtn"
-                    class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors hidden items-center gap-2">
+            <!-- Global Action Toolbar (Always Visible) -->
+            <div class="flex flex-wrap items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <span class="text-sm font-semibold text-slate-500 uppercase tracking-wide mr-2">Actions:</span>
+
+                <button onclick="runBatchResearch()"
+                    class="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg font-medium text-sm transition-colors border border-indigo-200">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
-                        </path>
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
-                    Research Selected
+                    Research
                 </button>
-                <button onclick="openGenerateBlogModal()" id="batchGenerateBtn"
-                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors hidden items-center gap-2">
+
+                <button onclick="openGenerateBlogModal()"
+                    class="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-medium text-sm transition-colors border border-emerald-200">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
                         </path>
                     </svg>
-                    Generate Blog
+                    Generate Content
                 </button>
+
+                <button onclick="alert('Batch Enrich Coming Soon! Please enrich individually for now.')"
+                    class="flex items-center gap-2 px-4 py-2 bg-purple-50 text-purple-700 hover:bg-purple-100 rounded-lg font-medium text-sm transition-colors border border-purple-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    Enrich
+                </button>
+
+                <button onclick="publishSelected()"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-50 text-slate-600 hover:bg-slate-100 rounded-lg font-medium text-sm transition-colors border border-slate-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z">
+                        </path>
+                    </svg>
+                    Publish to Shopify
+                </button>
+
+                <div class="flex-1"></div>
+
                 <!-- Export Dropdown -->
                 <div class="relative" id="exportDropdownContainer">
                     <button onclick="toggleExportDropdown()"
-                        class="bg-white hover:bg-slate-50 text-slate-600 px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium transition-colors flex items-center gap-2">
+                        class="bg-white hover:bg-slate-50 text-slate-600 px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium transition-colors flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
@@ -157,6 +175,20 @@
                             Content Brief
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <!-- Status Tabs -->
+                <div class="flex items-center bg-white p-1 rounded-full border border-slate-200 shadow-sm overflow-x-auto"
+                    id="statusTabs">
+                    <button onclick="filterStatus('all')" class="tab-pill active" data-tab="all">All</button>
+                    <button onclick="filterStatus('pending')" class="tab-pill" data-tab="pending">Not Processed</button>
+                    <button onclick="filterStatus('researched')" class="tab-pill"
+                        data-tab="researched">Researched</button>
+                    <button onclick="filterStatus('generated')" class="tab-pill" data-tab="generated">Generated</button>
+                    <button onclick="filterStatus('enriched')" class="tab-pill" data-tab="enriched">Enriched</button>
                 </div>
 
                 <!-- Search -->
@@ -228,36 +260,85 @@
                             class="w-full h-32 bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
                             placeholder="Enter keywords (one per line or comma separated)"></textarea>
                     </div>
-                    <div class="flex justify-end gap-2">
-                        <button onclick="closeAddModal()" class="btn-secondary text-sm">Cancel</button>
-                        <button onclick="saveNewKeyword()" class="btn-primary text-sm">Add Keywords</button>
+                </div>
+
+                <!-- Product URL Input (Optional) -->
+                <div class="pt-2">
+                    <label class="block text-sm font-medium text-slate-600 mb-1">
+                        Product URL
+                        <span class="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+                    <input type="url" id="productUrlInput"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                        placeholder="e.g., https://petzymart.com/collections/play/products/catnip-fish-toy">
+                    <p class="text-xs text-slate-400 mt-1">
+                        💡 Leave empty to let AI automatically select 1-2 relevant products
+                    </p>
+                </div>
+
+                <div class="pt-2">
+                    <label class="block text-sm font-medium text-slate-600 mb-2">Recommendation Detail Level</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button
+                            class="detail-option active border border-brand-200 bg-brand-50 text-brand-700 px-3 py-2 rounded-lg text-sm font-medium hover:bg-brand-100 transition-colors"
+                            data-value="简短提及">
+                            Brief Mention
+                        </button>
+                        <button
+                            class="detail-option border border-slate-200 text-slate-600 px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+                            data-value="中等介绍">
+                            Medium Intro
+                        </button>
+                        <button
+                            class="detail-option border border-slate-200 text-slate-600 px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+                            data-value="详细介绍">
+                            Detailed Intro
+                        </button>
                     </div>
                 </div>
-            </div>
 
-            <!-- Success View -->
-            <div id="addModalSuccess" class="hidden text-center py-4">
-                <div
-                    class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-bold text-slate-900 mb-2">Keywords Added!</h3>
-                <p class="text-slate-500 text-sm mb-6">What would you like to do next?</p>
-                <div class="flex flex-col gap-3">
-                    <button onclick="runResearchForNew()" class="btn-primary w-full">
-                        Run Research Logic
-                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <!-- Footer Actions -->
+                <div class="flex justify-end gap-2 pt-4 border-t border-slate-100 mt-4">
+                    <button onclick="closeAddModal()"
+                        class="px-4 py-2 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors text-sm font-medium">Cancel</button>
+                    <button onclick="saveNewKeyword(false)"
+                        class="px-4 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all text-sm font-medium shadow-sm">Add
+                        Only</button>
+                    <button onclick="saveNewKeyword(true)"
+                        class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 hover:shadow-md hover:shadow-indigo-200 transition-all text-sm font-medium flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                d="M13 10V3L4 14h7v7l9-11h-7z" stroke="currentColor"></path>
                         </svg>
+                        Add & Run Auto-Pilot
                     </button>
-                    <button onclick="openAddModal()" class="btn-secondary w-full">Add More Keywords</button>
                 </div>
             </div>
-
         </div>
+
+        <!-- Success View -->
+        <div id="addModalSuccess" class="hidden text-center py-4">
+            <div
+                class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Keywords Added!</h3>
+            <p class="text-slate-500 text-sm mb-6">What would you like to do next?</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="runResearchForNew()" class="btn-primary w-full">
+                    Run Research Logic
+                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </button>
+                <button onclick="openAddModal()" class="btn-secondary w-full">Add More Keywords</button>
+            </div>
+        </div>
+
+    </div>
     </div>
 
     <!-- Result Modal -->
@@ -512,12 +593,21 @@
             <!-- Header -->
             <div class="flex items-center justify-between p-5 border-b border-slate-100">
                 <h2 class="text-lg font-semibold text-slate-800" id="blogModalTitle">Generate Blog</h2>
-                <button onclick="closeBlogModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
-                        </path>
-                    </svg>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="minimizeBlogModal()" class="text-slate-400 hover:text-slate-600 transition-colors"
+                        title="Minimize to background">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
+                            </path>
+                        </svg>
+                    </button>
+                    <button onclick="closeBlogModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <!-- Mode Selection -->
@@ -578,6 +668,39 @@
 
             <!-- Progress View -->
             <div id="blogProgress" class="p-6 hidden">
+                <!-- Global Stepper -->
+                <div class="mb-8 relative">
+                    <div class="absolute top-1/2 left-0 w-full h-1 bg-slate-100 -translate-y-1/2 z-0"></div>
+                    <div class="absolute top-1/2 left-0 w-0 h-1 bg-brand-500 -translate-y-1/2 z-0 transition-all duration-500"
+                        id="globalProgressBar"></div>
+                    <div class="relative z-10 flex justify-between">
+                        <!-- Step 1 -->
+                        <div class="flex flex-col items-center gap-2 group">
+                            <div class="w-8 h-8 rounded-full bg-brand-100 text-brand-600 font-bold flex items-center justify-center ring-4 ring-white transition-colors"
+                                id="step-icon-1">1</div>
+                            <span class="text-xs font-medium text-slate-600" id="step-text-1">Research</span>
+                        </div>
+                        <!-- Step 2 -->
+                        <div class="flex flex-col items-center gap-2 group">
+                            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 font-bold flex items-center justify-center ring-4 ring-white transition-colors"
+                                id="step-icon-2">2</div>
+                            <span class="text-xs font-medium text-slate-400" id="step-text-2">Blog Gen</span>
+                        </div>
+                        <!-- Step 3 -->
+                        <div class="flex flex-col items-center gap-2 group">
+                            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 font-bold flex items-center justify-center ring-4 ring-white transition-colors"
+                                id="step-icon-3">3</div>
+                            <span class="text-xs font-medium text-slate-400" id="step-text-3">Enrich</span>
+                        </div>
+                        <!-- Step 4 -->
+                        <div class="flex flex-col items-center gap-2 group">
+                            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 font-bold flex items-center justify-center ring-4 ring-white transition-colors"
+                                id="step-icon-4">4</div>
+                            <span class="text-xs font-medium text-slate-400" id="step-text-4">Publish</span>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex items-center gap-3 mb-6">
                     <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
                         <svg class="w-5 h-5 text-emerald-600 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -655,7 +778,61 @@
         </div>
     </div>
 
+
+
     <script>
+        // --- Publish Logic ---
+        async function publishSelected() {
+            const selected = getSelectedKeywords();
+            if (selected.length === 0) {
+                alert('Please select keywords to publish');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to publish ${selected.length} articles to Shopify?`)) return;
+
+            // Show loading state
+            const btn = document.querySelector('button[onclick="publishSelected()"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'Publishing...';
+            btn.disabled = true;
+
+            let successCount = 0;
+            let errors = [];
+
+            for (const kw of selected) {
+                try {
+                    const res = await fetch(`/api/keywords/${encodeURIComponent(kw)}/publish`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    const data = await res.json();
+
+                    if (data.success) {
+                        successCount++;
+                    } else {
+                        errors.push(`${kw}: ${data.error}`);
+                    }
+                } catch (e) {
+                    errors.push(`${kw}: ${e.message}`);
+                }
+            }
+
+            // Restore button
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+
+            // Report
+            let msg = `Publish Complete.\nSuccess: ${successCount}\nFailed: ${errors.length}`;
+            if (errors.length > 0) {
+                msg += '\n\nErrors:\n' + errors.join('\n');
+            }
+            alert(msg);
+
+            // Reload to update status
+            loadKeywords();
+        }
+
         // --- Theme Logic ---
         function initTheme() {
             if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -714,12 +891,34 @@
             renderTable();
         }
 
+        function getStatusInfo(k) {
+            // Determine highest completed step
+            if (k.status === 'published' || k.publish_status === 'completed') {
+                return { label: 'PUBLISHED', style: 'bg-emerald-50 text-emerald-700 border border-emerald-200', sort: 5, key: 'published' };
+            }
+            if (k.enriched_status === 'completed' || k.enriched_status === 'processing') { // Enriched
+                return { label: 'CONTENT ENRICHED', style: 'bg-purple-50 text-purple-700 border border-purple-200', sort: 4, key: 'enriched' };
+            }
+            if (k.generation_status === 'completed' || k.generation_status === 'article_written') { // Blog Generated
+                return { label: 'BLOG GENERATED', style: 'bg-blue-50 text-blue-700 border border-blue-200', sort: 3, key: 'generated' };
+            }
+            if (k.status === 'researched' || k.research_status === 'completed') { // Researched
+                return { label: 'RESEARCHED', style: 'bg-indigo-50 text-indigo-700 border border-indigo-200', sort: 2, key: 'researched' };
+            }
+            // Default
+            return { label: 'NOT YET PROCESSED', style: 'bg-slate-100 text-slate-500 border border-slate-200', sort: 1, key: 'pending' };
+        }
+
         function renderTable() {
             const tableBody = document.getElementById('keywordsTableBody');
             const searchVal = document.getElementById('searchInput').value.toLowerCase();
 
             let filtered = allKeywords.filter(k => {
-                const matchesStatus = currentFilter === 'all' || k.status === currentFilter;
+                const statusInfo = getStatusInfo(k);
+                // Filter logic: 'all' or exact match
+                // Custom logic for filtering: if filter is 'pending', we show Not Processed
+                const matchesStatus = currentFilter === 'all' || statusInfo.key === currentFilter;
+
                 const matchesSearch = k.keyword.toLowerCase().includes(searchVal);
                 return matchesStatus && matchesSearch;
             });
@@ -739,7 +938,9 @@
                 return;
             }
 
-            tableBody.innerHTML = filtered.map(k => `
+            tableBody.innerHTML = filtered.map(k => {
+                const status = getStatusInfo(k);
+                return `
                 <tr class="hover:bg-slate-50 group transition-colors">
                     <td class="px-6 py-4">
                         <input type="checkbox" onchange="updateBatchState()" value="${k.id || k.keyword}" class="keyword-checkbox w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
@@ -747,32 +948,25 @@
                     <td class="px-6 py-4 font-medium text-slate-900">${k.keyword}</td>
                     <td class="px-6 py-4 text-slate-500 text-sm">${k.source || 'manual'}</td>
                     <td class="px-6 py-4">
-                         <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${getStatusStyle(k.status)}">
-                            ${k.status.toUpperCase()}
+                         <span class="px-2.5 py-1 rounded text-[10px] font-bold tracking-wide uppercase ${status.style}">
+                            ${status.label}
                         </span>
                     </td>
                     <td class="px-6 py-4 text-right flex justify-end gap-2 text-slate-400">
-                        ${(k.status === 'researched' || k.status === 'ready' || k.status === 'published') ?
-                    `<button onclick="viewResult('${k.keyword}')" class="p-1.5 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors" title="View Results">
+                        <button onclick="runBatchPipeline(['${k.keyword}'])" class="p-1.5 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors group/rocket" title="Run Auto-Pilot">
+                            <svg class="w-5 h-5 group-hover/rocket:animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </button>
+                        ${(status.key !== 'pending') ?
+                        `<button onclick="viewResult('${k.keyword}')" class="p-1.5 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors" title="View Results">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                             </button>` : ''
-                }
+                    }
                         <button onclick="deleteKeyword('${k.keyword}')" class="p-1.5 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100" title="Delete">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         </button>
                     </td>
                 </tr>
-            `).join('');
-        }
-
-        function getStatusStyle(status) {
-            switch (status) {
-                case 'seed': return 'bg-slate-100 text-slate-600';
-                case 'researched': return 'bg-brand-50 text-brand-600';
-                case 'ready': return 'bg-amber-50 text-amber-600';
-                case 'published': return 'bg-emerald-50 text-emerald-600';
-                default: return 'bg-slate-100 text-slate-600';
-            }
+            `}).join('');
         }
 
         // --- View Result Logic ---
@@ -1273,6 +1467,72 @@
             document.getElementById('resultModal').classList.add('hidden');
         }
 
+
+        // --- Publish Logic ---
+        async function publishSelected() {
+            const checkboxes = document.querySelectorAll('.keyword-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert('Please select keywords to publish');
+                return;
+            }
+
+            // Get keywords from checkboxes (value attribute is id or keyword, but let's grab from table cell to be sure about text)
+            const selectedKeywords = [];
+            checkboxes.forEach(cb => {
+                const row = cb.closest('tr');
+                const keywordCell = row.querySelector('td:nth-child(2)');
+                if (keywordCell) selectedKeywords.push(keywordCell.textContent.trim());
+            });
+
+            if (!confirm(`Are you sure you want to publish ${selectedKeywords.length} articles to Shopify?`)) return;
+
+            // Show loading state
+            const btn = document.querySelector('button[onclick="publishSelected()"]');
+            let originalText = 'Publish to Shopify';
+            if (btn) {
+                originalText = btn.innerHTML;
+                btn.innerHTML = 'Publishing...';
+                btn.disabled = true;
+            }
+
+            let successCount = 0;
+            let errors = [];
+
+            for (const kw of selectedKeywords) {
+                try {
+                    const res = await fetch(`/api/keywords/${encodeURIComponent(kw)}/publish`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    const data = await res.json();
+
+                    if (data.success) {
+                        successCount++;
+                    } else {
+                        errors.push(`${kw}: ${data.error}`);
+                    }
+                } catch (e) {
+                    errors.push(`${kw}: ${e.message}`);
+                }
+            }
+
+            // Restore button
+            if (btn) {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+
+            // Report
+            let msg = `Publish Complete.\nSuccess: ${successCount}\nFailed: ${errors.length}`;
+            if (errors.length > 0) {
+                msg += '\n\nErrors:\n' + errors.join('\n');
+            }
+            alert(msg);
+
+            // Reload to update status
+            fetchKeywords(); // using fetchKeywords() which exists (Step 1623 line 1548)
+        }
+
         // --- Batch & Export Operations ---
         function toggleSelectAll() {
             const master = document.getElementById('selectAllCheckbox');
@@ -1368,7 +1628,181 @@
             loadKeywords();
         }
 
-        // --- Export Dropdown Functions ---
+        // --- Modal Logic ---
+        function openAddModal() {
+            document.getElementById('addModal').classList.remove('hidden');
+            document.getElementById('addModalContent').classList.remove('hidden');
+            document.getElementById('addModalSuccess').classList.add('hidden');
+            document.getElementById('newKeywordInput').value = '';
+            document.getElementById('productUrlInput').value = '';
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+        }
+
+        // --- Recommendation Detail Level Logic ---
+        let selectedDetailLevel = "简短提及";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupDetailSelectors();
+        });
+
+        function setupDetailSelectors() {
+            const options = document.querySelectorAll('.detail-option');
+            options.forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.detail-option');
+                    if (!btn) return;
+
+                    selectedDetailLevel = btn.dataset.value;
+
+                    options.forEach(o => {
+                        o.classList.remove('active', 'border-brand-200', 'bg-brand-50', 'text-brand-700');
+                        o.classList.add('border-slate-200', 'text-slate-600');
+                    });
+
+                    btn.classList.remove('border-slate-200', 'text-slate-600');
+                    btn.classList.add('active', 'border-brand-200', 'bg-brand-50', 'text-brand-700');
+                });
+            });
+        }
+
+        async function saveNewKeyword(shouldRunAutoPilot) {
+            const input = document.getElementById('newKeywordInput');
+            const productUrlInput = document.getElementById('productUrlInput');
+            const keywords = input.value.split('\n').map(k => k.trim()).filter(k => k);
+            const productUrl = productUrlInput.value.trim();
+
+            if (keywords.length === 0) {
+                alert('Please enter at least one keyword');
+                return;
+            }
+
+            // 获取正确的按钮元素
+            const btn = shouldRunAutoPilot
+                ? document.querySelector('button[onclick="saveNewKeyword(true)"]')
+                : document.querySelector('button[onclick="saveNewKeyword(false)"]');
+
+            const originalText = btn ? btn.innerHTML : '';
+            // Only change text if Add Only (auto pilot will close modal anyway)
+            if (!shouldRunAutoPilot && btn) {
+                btn.innerHTML = 'Adding...';
+                btn.disabled = true;
+            }
+
+            const addedKeywords = [];
+            let errorCount = 0;
+
+            for (const kw of keywords) {
+                try {
+                    const res = await fetch('/api/keywords', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ keyword: kw, product: productUrl })
+                    });
+                    if (res.ok) {
+                        addedKeywords.push(kw);
+                    } else {
+                        errorCount++;
+                    }
+                } catch (e) {
+                    console.error(e);
+                    errorCount++;
+                }
+            }
+
+            if (btn) {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+
+            if (addedKeywords.length > 0) {
+                // Clear inputs
+                input.value = '';
+                productUrlInput.value = '';
+
+                // Refresh table
+                fetchKeywords();
+
+                // Check Auto-Pilot
+                const runAutoPilot = !!shouldRunAutoPilot;
+
+                if (runAutoPilot) {
+                    closeAddModal();
+                    // Small delay to let table refresh
+                    setTimeout(() => {
+                        const keywordsWithDetail = addedKeywords.map(k => ({
+                            keyword: k,
+                            product_url: productUrl,
+                            detail_level: selectedDetailLevel
+                        }));
+                        runBatchPipeline(keywordsWithDetail);
+                    }, 500);
+                } else {
+                    // Show success view inside modal
+                    document.getElementById('addModalContent').classList.add('hidden');
+                    document.getElementById('addModalSuccess').classList.remove('hidden');
+                }
+            } else {
+                alert('Failed to add keywords. They might already exist.');
+            }
+        }
+
+        // --- Pipeline Logic ---
+        async function runBatchPipeline(keywords) {
+            if (!keywords || keywords.length === 0) return;
+
+            if (!confirm(`Start Auto-Pilot for ${keywords.length} keywords?\nYou can track progress in the Tasks page.`)) return;
+
+            try {
+                const res = await fetch('/api/pipeline/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keywords: keywords })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    // Notify user
+                    // alert(`Tasks Started! ID(s): ${data.task_ids.join(', ')}`);
+
+                    // Close modal if open
+                    closeAddModal();
+
+                    // Refresh table to see updated status (if handled by DB immediately)
+                    setTimeout(fetchKeywords, 500);
+
+                    // Optional: Redirect to Tasks page
+                    // window.location.href = '/tasks'; 
+                } else {
+                    alert('Failed to start pipeline: ' + (data.error || 'Unknown error'));
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error starting pipeline. Check console.');
+            }
+        }
+
+        function updatePipelineStep(container, text, stepNum) {
+            container.innerHTML = `
+                <div class="flex items-center gap-3 p-3 rounded-lg bg-indigo-50 border border-indigo-100">
+                    <div class="w-8 h-8 rounded-full bg-indigo-200 text-indigo-700 flex items-center justify-center font-bold text-sm">
+                        ${stepNum}
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-indigo-900">${text}</p>
+                        <p class="text-xs text-indigo-500">Please wait...</p>
+                    </div>
+                    <div class="ml-auto">
+                        <svg class="w-5 h-5 text-indigo-600 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                    </div>
+                </div>
+            `;
+        }
         function toggleExportDropdown() {
             const dropdown = document.getElementById('exportDropdown');
             dropdown.classList.toggle('hidden');
@@ -1420,42 +1854,7 @@
             window.location.href = url;
         }
 
-        // --- Add Keyword Logic ---
-        function openAddModal() {
-            // Reset to default view
-            document.getElementById('addModal').classList.remove('hidden');
-            document.getElementById('addModalContent').classList.remove('hidden');
-            document.getElementById('addModalSuccess').classList.add('hidden');
-        }
-        function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
 
-        async function saveNewKeyword() {
-            const input = document.getElementById('newKeywordInput').value.trim();
-            if (!input) return;
-
-            try {
-                const res = await fetch('/api/keywords', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ keyword: input })
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.added && data.added.length > 0) {
-                        lastAddedKeyword = data.added[0];
-                    } else {
-                        lastAddedKeyword = input.split(',')[0].trim();
-                    }
-
-                    document.getElementById('newKeywordInput').value = '';
-                    fetchKeywords();
-
-                    // Show Success Slide
-                    document.getElementById('addModalContent').classList.add('hidden');
-                    document.getElementById('addModalSuccess').classList.remove('hidden');
-                }
-            } catch (e) { console.error(e); }
-        }
 
         function runResearchForNew() {
             if (lastAddedKeyword) {
@@ -1473,7 +1872,29 @@
             } catch (e) { console.error(e); }
         }
 
-        document.addEventListener('DOMContentLoaded', fetchKeywords);
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchKeywords();
+
+            // Check for actions
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('action') === 'autopilot') {
+                openAddModal();
+                // document.getElementById('autoPilotCheckbox').checked = true; // Removed
+
+
+                const mode = urlParams.get('mode');
+                const input = document.getElementById('newKeywordInput');
+                if (mode === 'single') {
+                    input.placeholder = "Enter single keyword (e.g., 'best cat food')";
+                    // Optional: You could adjust height or behavior if needed
+                } else if (mode === 'batch') {
+                    input.placeholder = "Enter keywords (one per line, e.g.):\ncat food\ndog toys\npet care";
+                }
+
+                // Optional: clear param so refresh doesn't trigger again
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        });
 
         // ============================================
         // Blog Generation Functions
@@ -1516,8 +1937,47 @@
             document.getElementById('blogModal').classList.add('hidden');
         }
 
+        function minimizeBlogModal() {
+            document.getElementById('blogModal').classList.add('hidden');
+            document.getElementById('pipelineStatusWidget').classList.remove('hidden');
+        }
+
+        function maximizeBlogModal() {
+            document.getElementById('blogModal').classList.remove('hidden');
+            document.getElementById('pipelineStatusWidget').classList.add('hidden');
+        }
+
         function updateProgress(step, message) {
             document.getElementById('progressStep').textContent = message;
+        }
+
+        function updateGlobalStepper(currentStep) {
+            const totalSteps = 4;
+            // Update Progress Bar
+            const percentage = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('globalProgressBar').style.width = `${percentage}%`;
+
+            for (let i = 1; i <= totalSteps; i++) {
+                const icon = document.getElementById(`step-icon-${i}`);
+                const text = document.getElementById(`step-text-${i}`);
+
+                if (i < currentStep) {
+                    // Completed
+                    icon.className = 'w-8 h-8 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center ring-4 ring-white transition-colors';
+                    icon.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                    text.className = 'text-xs font-medium text-emerald-600';
+                } else if (i === currentStep) {
+                    // Active
+                    icon.className = 'w-8 h-8 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center ring-4 ring-brand-100 transition-colors shadow-lg shadow-brand-200';
+                    icon.innerHTML = i;
+                    text.className = 'text-xs font-bold text-brand-600';
+                } else {
+                    // Pending
+                    icon.className = 'w-8 h-8 rounded-full bg-slate-100 text-slate-400 font-bold flex items-center justify-center ring-4 ring-white transition-colors';
+                    icon.innerHTML = i;
+                    text.className = 'text-xs font-medium text-slate-400';
+                }
+            }
         }
 
         async function startQuickGeneration() {

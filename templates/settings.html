@@ -48,7 +48,7 @@
                 <div class="hidden md:flex items-center gap-1">
                     <a href="/" class="nav-link">Dashboard</a>
                     <a href="/keywords" class="nav-link">Keywords</a>
-                    <a href="/workflow" class="nav-link">Workflow</a>
+                    <a href="/tasks" class="nav-link">Tasks</a>
                     <a href="/settings" class="nav-link active">Settings</a>
                 </div>
             </div>
@@ -78,52 +78,84 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
 
-            <!-- API Health -->
+            <!-- Product Sync Settings -->
             <div class="section-card">
                 <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
                     </svg>
-                    API System Health
+                    Smart Product Context
                 </h2>
-                <div class="space-y-1" id="healthContainer">
-                    <div class="status-row">
-                        <span class="text-slate-500">Database (Supabase)</span>
-                        <div class="flex items-center">
-                            <div class="health-dot bg-slate-300" id="dot-supabase"></div><span
-                                class="text-xs text-slate-400" id="status-supabase">Checking...</span>
-                        </div>
-                    </div>
-                    <div class="status-row">
-                        <span class="text-slate-500">AI Engine (OpenRouter)</span>
-                        <div class="flex items-center">
-                            <div class="health-dot bg-slate-300" id="dot-openrouter"></div><span
-                                class="text-xs text-slate-400" id="status-openrouter">Checking...</span>
-                        </div>
-                    </div>
-                    <div class="status-row">
-                        <span class="text-slate-500">Search API (Tavily)</span>
-                        <div class="flex items-center">
-                            <div class="health-dot bg-slate-300" id="dot-tavily"></div><span
-                                class="text-xs text-slate-400" id="status-tavily">Checking...</span>
-                        </div>
-                    </div>
-                    <div class="status-row">
-                        <span class="text-slate-500">Video API (YouTube)</span>
-                        <div class="flex items-center">
-                            <div class="health-dot bg-slate-300" id="dot-youtube"></div><span
-                                class="text-xs text-slate-400" id="status-youtube">Checking...</span>
-                        </div>
-                    </div>
-                    <div class="status-row">
-                        <span class="text-slate-500">Shopify API</span>
-                        <div class="flex items-center">
-                            <div class="health-dot bg-slate-300" id="dot-shopify"></div><span
-                                class="text-xs text-slate-400" id="status-shopify">Checking...</span>
-                        </div>
+                <p class="text-sm text-slate-500 mb-4">Sync Shopify products to enable AI to intelligently recommend
+                    relevant products in your articles.</p>
+
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 mb-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium text-slate-700">Total Products Synced</span>
+                        <span class="text-lg font-bold text-brand-600" id="syncedCount">--</span>
                     </div>
                 </div>
+
+                <button onclick="syncProducts()" id="btnSyncProducts"
+                    class="btn-primary w-full flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                        </path>
+                    </svg>
+                    Sync Products from Shopify
+                </button>
+                <p id="syncStatus" class="text-xs text-center mt-2 text-slate-400 min-h-[1rem]"></p>
+            </div>
+
+            <!-- Shopify Configuration -->
+            <div class="section-card">
+                <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z">
+                        </path>
+                    </svg>
+                    Shopify Configuration
+                </h2>
+                <form id="shopifyForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-slate-500 mb-1">Shopify API Key</label>
+                        <input type="text" name="shopify_api_key" id="input_shopify_api_key"
+                            placeholder="Enter your Shopify API Key" class="input-field">
+                        <p class="text-xs text-slate-400 mt-1">Found in your Shopify Admin under Apps</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-500 mb-1">Shopify Access Token</label>
+                        <input type="password" name="shopify_access_token" id="input_shopify_access_token"
+                            placeholder="Your Access Token" class="input-field">
+                        <p class="text-xs text-slate-400 mt-1">Admin API access token with read/write permissions</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-500 mb-1">Store URL</label>
+                        <input type="text" name="shopify_store_url" id="input_shopify_store_url"
+                            placeholder="https://your-store.myshopify.com" class="input-field">
+                        <p class="text-xs text-slate-400 mt-1">Your Shopify store domain (e.g.,
+                            https://store.myshopify.com)</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-500 mb-1">Blog ID</label>
+                        <input type="text" name="shopify_blog_id" id="input_shopify_blog_id" placeholder="123456789"
+                            class="input-field">
+                        <p class="text-xs text-slate-400 mt-1">Blog ID for publishing (optional, can be auto-detected)
+                        </p>
+                    </div>
+                    <div class="pt-2">
+                        <button type="submit" class="btn-primary w-full flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Save Shopify Settings
+                        </button>
+                    </div>
+                </form>
             </div>
 
             <!-- Model Preferences -->
@@ -134,38 +166,75 @@
                             d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
                         </path>
                     </svg>
-                    Default AI Models
+                    AI Model Selection
                 </h2>
                 <form id="settingsForm" class="space-y-4">
                     <div>
                         <label class="block text-sm text-slate-500 mb-1">Research Model</label>
-                        <input type="text" name="model_research" id="input_model_research"
-                            placeholder="anthropic/claude-3-haiku" class="input-field">
-                        <p class="text-xs text-slate-400 mt-1">Model ID for Keyword Research & Briefs</p>
+                        <select name="model_research" id="input_model_research" class="input-field">
+                            <option value="google/gemini-2.5-pro">Google Gemini 2.5 Pro (Recommended)</option>
+                            <option value="google/gemini-2.5-flash">Google Gemini 2.5 Flash (Fast)</option>
+                            <option value="anthropic/claude-sonnet-4">Claude Sonnet 4</option>
+                            <option value="anthropic/claude-sonnet-4.5">Claude Sonnet 4.5</option>
+                            <option value="anthropic/claude-haiku-4.5">Claude Haiku 4.5 (Fast)</option>
+                            <option value="anthropic/claude-opus-4.5">Claude Opus 4.5</option>
+                            <option value="openai/gpt-5">GPT-5</option>
+                            <option value="openai/gpt-5.2">GPT-5.2</option>
+                            <option value="custom">Custom Model ID</option>
+                        </select>
+                        <p class="text-xs text-slate-400 mt-1">Model for Keyword Research & Content Briefs</p>
+                    </div>
+                    <div id="custom_research_container" class="hidden">
+                        <label class="block text-sm text-slate-500 mb-1">Custom Research Model ID</label>
+                        <input type="text" name="custom_model_research" id="input_custom_model_research"
+                            placeholder="provider/model-name" class="input-field">
+                        <p class="text-xs text-slate-400 mt-1">Enter custom OpenRouter model ID</p>
                     </div>
                     <div>
                         <label class="block text-sm text-slate-500 mb-1">Enrichment Model</label>
-                        <input type="text" name="model_enrich" id="input_model_enrich"
-                            placeholder="anthropic/claude-3-opus" class="input-field">
-                        <p class="text-xs text-slate-400 mt-1">Model ID for Content Optimization</p>
+                        <select name="model_enrich" id="input_model_enrich" class="input-field">
+                            <option value="anthropic/claude-sonnet-4">Claude Sonnet 4 (Recommended)</option>
+                            <option value="anthropic/claude-sonnet-4.5">Claude Sonnet 4.5</option>
+                            <option value="anthropic/claude-opus-4.5">Claude Opus 4.5</option>
+                            <option value="google/gemini-2.5-pro">Google Gemini 2.5 Pro</option>
+                            <option value="google/gemini-2.5-flash">Google Gemini 2.5 Flash (Fast)</option>
+                            <option value="anthropic/claude-haiku-4.5">Claude Haiku 4.5 (Fast)</option>
+                            <option value="openai/gpt-5">GPT-5</option>
+                            <option value="openai/gpt-5.2">GPT-5.2</option>
+                            <option value="custom">Custom Model ID</option>
+                        </select>
+                        <p class="text-xs text-slate-400 mt-1">Model for Content Optimization & Enrichment</p>
+                    </div>
+                    <div id="custom_enrich_container" class="hidden">
+                        <label class="block text-sm text-slate-500 mb-1">Custom Enrichment Model ID</label>
+                        <input type="text" name="custom_model_enrich" id="input_custom_model_enrich"
+                            placeholder="provider/model-name" class="input-field">
+                        <p class="text-xs text-slate-400 mt-1">Enter custom OpenRouter model ID</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-500 mb-1">Product Selection Model</label>
+                        <select name="model_product" id="input_model_product" class="input-field">
+                            <option value="google/gemini-2.5-pro">Google Gemini 2.5 Pro (Recommended)</option>
+                            <option value="google/gemini-2.5-flash">Google Gemini 2.5 Flash (Fast)</option>
+                            <option value="anthropic/claude-sonnet-4">Claude Sonnet 4</option>
+                            <option value="anthropic/claude-haiku-4.5">Claude Haiku 4.5 (Fast)</option>
+                            <option value="anthropic/claude-sonnet-4.5">Claude Sonnet 4.5</option>
+                            <option value="openai/gpt-5">GPT-5</option>
+                            <option value="openai/gpt-5.2">GPT-5.2</option>
+                            <option value="custom">Custom Model ID</option>
+                        </select>
+                        <p class="text-xs text-slate-400 mt-1">Model for AI Product Selection</p>
+                    </div>
+                    <div id="custom_product_container" class="hidden">
+                        <label class="block text-sm text-slate-500 mb-1">Custom Product Model ID</label>
+                        <input type="text" name="custom_model_product" id="input_custom_model_product"
+                            placeholder="provider/model-name" class="input-field">
+                        <p class="text-xs text-slate-400 mt-1">Enter custom OpenRouter model ID</p>
                     </div>
                     <div class="pt-2">
-                        <button type="submit" class="btn-primary w-full">Save Preferences</button>
+                        <button type="submit" class="btn-primary w-full">Save Model Preferences</button>
                     </div>
                 </form>
-            </div>
-        </div>
-
-        <!-- System Info -->
-        <div class="section-card mt-8">
-            <h2 class="text-lg font-bold text-slate-900 mb-4">Required Environment Variables</h2>
-            <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
-                <pre class="text-xs font-mono text-slate-500 overflow-x-auto">
-SUPABASE_URL=...
-SUPABASE_ANON_KEY=...
-OPENROUTER_API_KEY=...
-TAVILY_API_KEY=...
-                </pre>
             </div>
         </div>
 
@@ -199,63 +268,210 @@ TAVILY_API_KEY=...
         }
         initTheme();
 
-        // Load Health
-        async function loadHealth() {
-            try {
-                const res = await fetch('/api/health');
-                const data = await res.json();
-
-                ['supabase', 'openrouter', 'tavily', 'youtube', 'shopify'].forEach(id => {
-                    const active = data[id];
-                    const dot = document.getElementById(`dot-\${id}`);
-                    const text = document.getElementById(`status-\${id}`);
-                    if (dot && text) {
-                        if (active) {
-                            dot.className = "health-dot bg-emerald-500";
-                            text.innerText = "Active";
-                            text.className = "text-xs text-emerald-500";
-                        } else {
-                            dot.className = "health-dot bg-red-400";
-                            text.innerText = "Missing";
-                            text.className = "text-xs text-red-500";
-                        }
-                    }
-                });
-            } catch (e) { console.error(e); }
-        }
-
         async function loadSettings() {
             try {
                 const res = await fetch('/api/settings');
                 const data = await res.json();
-                if (data.model_research) document.getElementById('input_model_research').value = data.model_research;
-                if (data.model_enrich) document.getElementById('input_model_enrich').value = data.model_enrich;
+
+                // Load model settings
+                if (data.model_research) {
+                    const select = document.getElementById('input_model_research');
+                    // Check if value exists in options
+                    let optionExists = false;
+                    for (let opt of select.options) {
+                        if (opt.value === data.model_research) {
+                            optionExists = true;
+                            break;
+                        }
+                    }
+                    if (optionExists) {
+                        select.value = data.model_research;
+                    } else {
+                        select.value = 'custom';
+                        document.getElementById('custom_research_container').classList.remove('hidden');
+                        document.getElementById('input_custom_model_research').value = data.model_research;
+                    }
+                }
+
+                if (data.model_enrich) {
+                    const select = document.getElementById('input_model_enrich');
+                    let optionExists = false;
+                    for (let opt of select.options) {
+                        if (opt.value === data.model_enrich) {
+                            optionExists = true;
+                            break;
+                        }
+                    }
+                    if (optionExists) {
+                        select.value = data.model_enrich;
+                    } else {
+                        select.value = 'custom';
+                        document.getElementById('custom_enrich_container').classList.remove('hidden');
+                        document.getElementById('input_custom_model_enrich').value = data.model_enrich;
+                    }
+                }
+
+                if (data.model_product) {
+                    const select = document.getElementById('input_model_product');
+                    let optionExists = false;
+                    for (let opt of select.options) {
+                        if (opt.value === data.model_product) {
+                            optionExists = true;
+                            break;
+                        }
+                    }
+                    if (optionExists) {
+                        select.value = data.model_product;
+                    } else {
+                        select.value = 'custom';
+                        document.getElementById('custom_product_container').classList.remove('hidden');
+                        document.getElementById('input_custom_model_product').value = data.model_product;
+                    }
+                }
+
+                // Load Shopify settings
+                if (data.shopify_api_key) document.getElementById('input_shopify_api_key').value = data.shopify_api_key;
+                if (data.shopify_access_token) document.getElementById('input_shopify_access_token').value = data.shopify_access_token;
+                if (data.shopify_store_url) document.getElementById('input_shopify_store_url').value = data.shopify_store_url;
+                if (data.shopify_blog_id) document.getElementById('input_shopify_blog_id').value = data.shopify_blog_id;
+
             } catch (e) { console.error(e); }
         }
 
+        // Model selection change handlers
+        function setupModelSelectors() {
+            const selectors = [
+                { select: 'input_model_research', custom: 'custom_research_container', customInput: 'input_custom_model_research' },
+                { select: 'input_model_enrich', custom: 'custom_enrich_container', customInput: 'input_custom_model_enrich' },
+                { select: 'input_model_product', custom: 'custom_product_container', customInput: 'input_custom_model_product' }
+            ];
+
+            selectors.forEach(config => {
+                const select = document.getElementById(config.select);
+                const customContainer = document.getElementById(config.custom);
+                const customInput = document.getElementById(config.customInput);
+
+                select.addEventListener('change', () => {
+                    if (select.value === 'custom') {
+                        customContainer.classList.remove('hidden');
+                        customInput.focus();
+                    } else {
+                        customContainer.classList.add('hidden');
+                        customInput.value = '';
+                    }
+                });
+            });
+        }
+
+        // Model settings form handler
         document.getElementById('settingsForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData.entries());
+
+            // Handle custom model IDs
+            if (data.model_research === 'custom' && data.custom_model_research) {
+                data.model_research = data.custom_model_research;
+            }
+            if (data.model_enrich === 'custom' && data.custom_model_enrich) {
+                data.model_enrich = data.custom_model_enrich;
+            }
+            if (data.model_product === 'custom' && data.custom_model_product) {
+                data.model_product = data.custom_model_product;
+            }
+
+            // Clean up custom fields
+            delete data.custom_model_research;
+            delete data.custom_model_enrich;
+            delete data.custom_model_product;
+
             try {
-                const res = await fetch('/api/settings', {
+                const res = await fetch('/api/settings/models', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)
                 });
                 const result = await res.json();
-                if (result.success) alert('Settings Saved!');
-                else alert('Failed to save settings');
+                if (result.success) {
+                    alert('✅ Model preferences saved successfully!');
+                } else {
+                    alert('❌ Failed to save settings: ' + (result.error || 'Unknown error'));
+                }
             } catch (e) {
                 console.error(e);
-                alert('Error saving settings');
+                alert('❌ Error saving settings');
             }
         });
 
-        document.addEventListener('DOMContentLoaded', () => {
-            loadHealth();
-            loadSettings();
+        // Shopify settings form handler
+        document.getElementById('shopifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const res = await fetch('/api/settings/shopify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    alert('✅ Shopify settings saved successfully!');
+                } else {
+                    alert('❌ Failed to save settings: ' + (result.error || 'Unknown error'));
+                }
+            } catch (e) {
+                console.error(e);
+                alert('❌ Error saving settings');
+            }
         });
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            loadProductStats();
+            setupModelSelectors();
+        });
+
+        // Product Sync Logic
+        async function syncProducts() {
+            const btn = document.getElementById('btnSyncProducts');
+            const status = document.getElementById('syncStatus');
+
+            btn.disabled = true;
+            btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Syncing...';
+            status.textContent = "Fetching products from Shopify...";
+            status.className = "text-xs text-center mt-2 text-brand-600";
+
+            try {
+                const res = await fetch('/api/products/sync', { method: 'POST' });
+                const data = await res.json();
+
+                if (data.success) {
+                    status.textContent = `Success! Synced ${data.count} products (${data.total_found} found).`;
+                    status.className = "text-xs text-center mt-2 text-emerald-600";
+                    loadProductStats();
+                } else {
+                    status.textContent = "Error: " + data.error;
+                    status.className = "text-xs text-center mt-2 text-red-500";
+                }
+            } catch (e) {
+                status.textContent = "Error: " + e.message;
+                status.className = "text-xs text-center mt-2 text-red-500";
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Sync Products from Shopify`;
+            }
+        }
+
+        async function loadProductStats() {
+            try {
+                const res = await fetch('/api/products');
+                const products = await res.json();
+                document.getElementById('syncedCount').textContent = products.length || 0;
+            } catch (e) { console.error(e); }
+        }
     </script>
 </body>
 

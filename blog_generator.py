@@ -12,6 +12,8 @@ import json
 import requests
 from typing import Dict, Any, List, Optional
 from dotenv import load_dotenv
+from cloud_database import CloudDatabase
+
 
 # 确保环境变量已加载
 load_dotenv()
@@ -30,6 +32,91 @@ class SEOBlogWorkflow:
         self.rephrasy_api_key = REPHRASY_API_KEY
         self.openrouter_base_url = "https://openrouter.ai/api/v1"
         self.rephrasy_url = "https://v1-humanizer.rephrasy.ai/api"
+        self.shopify_domain = os.environ.get("SHOPIFY_STORE", "").replace("https://", "").replace("/", "")
+
+        # Load model settings from database
+        self.model_research = self._load_model_setting("model_research", "google/gemini-2.5-pro")
+        self.model_enrich = self._load_model_setting("model_enrich", "anthropic/claude-3.5-sonnet")
+        self.model_product = self._load_model_setting("model_product", "google/gemini-2.5-pro")
+
+    def _load_model_setting(self, key: str, default: str) -> str:
+        """Load model setting from database or use default"""
+        try:
+            db = CloudDatabase()
+            value = db.get_setting(key, default)
+            return value if value else default
+        except Exception as e:
+            print(f"Warning: Could not load model setting {key} from database: {e}")
+            return default
+
+    def select_best_product(self, main_keyword: str, topic: str, catalog: List[Dict]) -> Optional[Dict]:
+        """
+        AI Smart Selection: Pick the best product from the catalog.
+        """
+        if not catalog:
+            return None
+
+        # Format catalog for prompt
+        catalog_str = ""
+        for p in catalog:
+            catalog_str += f"- ID: {p['id']}, Title: {p['title']}, Tags: {p.get('tags', [])}\n"
+
+        prompt = f"""Task: Select the most relevant product for a blog post about "{main_keyword}" (Topic: {topic}).
+
+Available Products:
+{catalog_str}
+
+Instructions:
+1. Analyze the keyword and topic.
+2. Choose the single best product that solves a problem related to the keyword.
+3. If NO product is relevant, return "null".
+4. If a product is relevant, return its ID and a short reason.
+
+Output Format (JSON only):
+{{
+    "selected_id": 123,
+    "reason": "This product helps with..."
+}}
+"""
+        messages = [{"role": "user", "content": prompt}]
+        try:
+            # Use configured product selection model
+            response_text = self.call_openrouter_llm(self.model_product, messages, task_type="seo")
+
+            # Clean json
+            response_text = response_text.replace("```json", "").replace("```", "").strip()
+            result = json.loads(response_text)
+
+            if not result or not result.get("selected_id"):
+                return None
+
+            selected_id = result.get("selected_id")
+
+            # Find product object
+            for p in catalog:
+                if p['id'] == selected_id:
+                    # Construct URL with correct format: https://petzymart.com/collections/{collection}/products/{handle}
+                    collection = p.get('collection', 'all')
+                    handle = p['handle']
+
+                    # Use the custom domain (petzymart.com) instead of myshopify.com
+                    custom_domain = self.shopify_domain.replace('.myshopify.com', '')
+                    if custom_domain == self.shopify_domain:  # If no myshopify.com in domain
+                        custom_domain = self.shopify_domain
+
+                    url = f"https://{custom_domain}/collections/{collection}/products/{handle}"
+
+                    return {
+                        "title": p['title'],
+                        "url": url,
+                        "content": f"Product: {p['title']}. Price: {p.get('price', 'Check website')}. Tags: {p.get('tags', [])}. Description: {p.get('description', '')[:500]}...",
+                        "extract_success": True
+                    }
+            return None
+
+        except Exception as e:
+            print(f"Smart selection failed: {e}")
+            return None
 
     def tavily_search(self, query: str, search_depth: str = "advanced",
                       topic: str = "general", max_results: int = 20) -> str:
@@ -132,6 +219,12 @@ class SEOBlogWorkflow:
 - 产品URL：{product_info.get('url', '')}
 - 产品信息：{product_info.get('content', '')[:500]}
 - 推荐详细程度：{product_detail_level} - {detail_instructions.get(product_detail_level, detail_instructions['中等介绍'])}
+
+**重要限制：**
+1. 只能推荐上述提供的产品，不得编造或推荐任何其他产品
+2. 不要在文章中推荐任何第三方品牌产品（如 Sherpa, Sleepypod, PetSafe 等）
+3. 如果文章需要产品推荐区域，只使用上述提供的产品
+4. 不要创建"推荐产品列表"或"最佳产品"的章节，除非只列出上述产品
 
 请在大纲中合适的位置规划产品推荐内容，确保与文章主题自然融合。标注：[产品推荐：此处需要融入产品介绍和链接]
 """
@@ -237,6 +330,11 @@ class SEOBlogWorkflow:
 - 在文章中自然地融入产品推荐，使用Markdown锚文本格式
 - 推荐详细程度：{product_detail_level}
 - 确保产品推荐与文章内容自然衔接，不要显得突兀
+
+**严格限制：**
+- 只能推荐上述指定的产品，禁止编造或推荐任何其他品牌产品
+- 不要创建"推荐产品列表"章节来列举其他品牌的产品
+- 如果需要推荐区域，只推荐上述明确指定的产品
 """
 
         writing_prompt = f"""你为{main_keyword}关键词写SEO文章
@@ -481,19 +579,47 @@ def generate_blog_quick(keyword_data: Dict, language: str = "English",
         result["steps_completed"].append("search_secondary")
         result["search_results"] = {"main": main_search_results[:3000], "secondary": secondary_search_results[:3000]}
         
-        # Step 2.5: 提取产品信息（可选）
+        # Step 2.5: Product Context Logic (Manual Link OR Smart Selection)
         product_info = None
         product_url = keyword_data.get('product', '').strip() if keyword_data.get('product') else ''
+        
+        # A) Manual Product Link provided
         if product_url:
-            print("2.5. 提取产品信息...")
+            print("2.5. Extracting product info (Manual Link)...")
             product_info = workflow.extract_product_info(product_url)
             if product_info:
                 result['product_info'] = str(product_info)
-                print(f"   ✅ 成功提取产品信息: {product_info.get('title', 'Unknown')}")
+                print(f"   ✅ Success (Manual): {product_info.get('title', 'Unknown')}")
             else:
-                print(f"   ⚠️ 无法提取产品信息，将跳过产品推荐")
-            time.sleep(2)
-            result["steps_completed"].append("product_extract")
+                print(f"   ⚠️ Failed to extract manual link. Skipping.")
+                
+        # B) No Manual Link -> Try Smart Selection
+        else:
+            print("2.5. Attempting Smart Product Selection...")
+            try:
+                db = CloudDatabase()
+                catalog = db.get_product_catalog()
+                if catalog:
+                    selected_product = workflow.select_best_product(
+                        main_keyword=keyword_data['main_keyword'],
+                        topic=keyword_data.get('topic', '') or keyword_data['main_keyword'],
+                        catalog=catalog
+                    )
+                    
+                    if selected_product:
+                        product_info = selected_product
+                        product_url = selected_product['url'] # Update for writer
+                        result['product_info'] = f"Smart Selected: {product_info['title']}"
+                        print(f"   🧠 Smart Selection Match: {product_info['title']}")
+                    else:
+                        print("   ⚠️ No relevant product found in catalog.")
+                else:
+                    print("   ⚠️ Catalog empty. Please sync products first.")
+            except Exception as e:
+                print(f"   ❌ Smart Selection Error: {e}")
+
+        time.sleep(2)
+        result["steps_completed"].append("product_extract")
         
         # Step 3: 生成文章大纲
         print("3. 生成文章大纲...")

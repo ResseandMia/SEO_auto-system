@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks - Keywordly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-8">
+                    <a href="/" class="flex items-center gap-2">
+                        <div
+                            class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">
+                            K</div>
+                        <span
+                            class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-brand-700 to-indigo-600">Keywordly</span>
+                    </a>
+                    <div class="hidden md:flex items-center space-x-1">
+                        <a href="/"
+                            class="nav-link px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-50 transition-colors">Dashboard</a>
+                        <a href="/keywords"
+                            class="nav-link px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-50 transition-colors">Keywords</a>
+                        <a href="/library"
+                            class="nav-link px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-50 transition-colors">Library</a>
+                        <a href="/tasks"
+                            class="nav-link px-3 py-2 text-sm font-bold text-brand-600 bg-brand-50 rounded-lg">Tasks</a>
+                        <a href="/settings"
+                            class="nav-link px-3 py-2 text-sm font-medium text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-50 transition-colors">Settings</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">Task Monitor</h1>
+                <p class="text-slate-500">Track your background pipeline missions.</p>
+            </div>
+            <button onclick="fetchTasks()"
+                class="px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50 text-sm font-medium transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                    </path>
+                </svg>
+                Refresh
+            </button>
+        </div>
+
+        <!-- Task List -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr
+                            class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 tracking-wider">
+                            <th class="px-6 py-4 font-semibold">Keyword</th>
+                            <th class="px-6 py-4 font-semibold">Status</th>
+                            <th class="px-6 py-4 font-semibold">Stage</th>
+                            <th class="px-6 py-4 font-semibold">Progress</th>
+                            <th class="px-6 py-4 font-semibold">Actions</th>
+                            <th class="px-6 py-4 font-semibold text-right">Started</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasksTableBody" class="divide-y divide-slate-100">
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-slate-400">Loading tasks...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' }
+                    }
+                }
+            }
+        }
+
+        // State to track expanded rows
+        window.expandedLogs = new Set();
+
+        async function fetchTasks() {
+            try {
+                const res = await fetch('/api/pipeline/tasks');
+                const tasks = await res.json();
+                renderTasks(tasks);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderTasks(tasks) {
+            const tbody = document.getElementById('tasksTableBody');
+            if (tasks.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-12 text-center text-slate-400">No active tasks found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = tasks.map(t => {
+                const resultLink = t.result_data && t.result_data.shopify_url
+                    ? `<a href="${t.result_data.shopify_url}" target="_blank" class="text-brand-600 hover:text-brand-700 underline flex items-center gap-1 font-medium">
+                        View Published Article <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                       </a>`
+                    : '';
+
+                const isExpanded = window.expandedLogs.has(t.id);
+
+                // 根据状态生成不同的控制按钮
+                let actionButtons = '';
+                if (t.status === 'running') {
+                    actionButtons = `
+                        <button onclick="event.stopPropagation(); stopTask('${t.id}')" 
+                            class="px-3 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs font-medium transition-colors flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            Stop
+                        </button>
+                    `;
+                } else if (t.status === 'failed') {
+                    actionButtons = `
+                        <div class="flex items-center gap-2">
+                            <button onclick="event.stopPropagation(); continueTask('${t.id}')" 
+                                class="px-3 py-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-lg text-xs font-medium transition-colors flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                </svg>
+                                Continue
+                            </button>
+                            <button onclick="event.stopPropagation(); retryTask('${t.id}')" 
+                                class="px-3 py-1.5 bg-amber-50 text-amber-600 hover:bg-amber-100 rounded-lg text-xs font-medium transition-colors flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                                Retry
+                            </button>
+                        </div>
+                    `;
+                } else if (t.status === 'completed') {
+                    actionButtons = `
+                        <span class="text-xs text-slate-400">—</span>
+                    `;
+                } else {
+                    actionButtons = `
+                        <span class="text-xs text-slate-400">—</span>
+                    `;
+                }
+
+                return `
+                <tr class="hover:bg-slate-50 transition-colors cursor-pointer" onclick="toggleLogs('${t.id}')">
+                    <td class="px-6 py-4">
+                        <div class="font-medium text-slate-900">${t.keyword}</div>
+                        <div class="text-xs text-slate-400 mt-1">ID: ${t.id.slice(0, 8)}...</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(t.status)}">
+                            ${t.status === 'running' ? '<svg class="w-3 h-3 mr-1 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>' : ''}
+                            ${t.status.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-slate-600 capitalize">${t.stage ? t.stage.replace('_', ' ') : 'Pending'}</td>
+                    <td class="px-6 py-4">
+                        <div class="w-full bg-slate-100 rounded-full h-2 max-w-[140px]">
+                            <div class="bg-brand-600 h-2 rounded-full transition-all duration-500" style="width: ${t.progress || 0}%"></div>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-1">${t.progress || 0}%</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        ${actionButtons}
+                    </td>
+                    <td class="px-6 py-4 text-right text-sm text-slate-500">
+                        ${new Date(t.created_at).toLocaleString()}
+                    </td>
+                </tr>
+                <!-- Logs Row (Hidden by default) -->
+                <tr id="logs-${t.id}" class="${isExpanded ? '' : 'hidden'} bg-slate-50/50">
+                    <td colspan="6" class="px-6 py-4 border-t border-slate-100">
+                        <div class="flex gap-4 mb-3">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Live Logs</span>
+                            ${resultLink ? '<span class="text-xs font-bold text-slate-500 uppercase">|</span>' + resultLink : ''}
+                        </div>
+                        <div class="bg-slate-900 rounded-lg p-4 font-mono text-xs text-slate-300 max-h-60 overflow-y-auto">
+                            ${(t.logs || []).map(l => `
+                                <div class="flex gap-2 mb-1">
+                                    <span class="text-slate-500">[${new Date(l.ts).toLocaleTimeString()}]</span>
+                                    <span class="${l.level === 'ERROR' ? 'text-red-400' : 'text-emerald-400'}">${l.level}</span>
+                                    <span>${l.msg}</span>
+                                </div>
+                            `).join('') || '<span class="text-slate-600">No logs available</span>'}
+                        </div>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        function getStatusColor(status) {
+            switch (status) {
+                case 'running': return 'bg-blue-100 text-blue-800';
+                case 'completed': return 'bg-emerald-100 text-emerald-800';
+                case 'failed': return 'bg-red-100 text-red-800';
+                default: return 'bg-slate-100 text-slate-800';
+            }
+        }
+
+        function toggleLogs(id) {
+            const el = document.getElementById(`logs-${id}`);
+            el.classList.toggle('hidden');
+            if (el.classList.contains('hidden')) {
+                window.expandedLogs.delete(id);
+            } else {
+                window.expandedLogs.add(id);
+            }
+        }
+
+        // --- 任务控制函数 ---
+        async function stopTask(taskId) {
+            if (!confirm('确定要停止这个任务吗？')) return;
+            try {
+                const res = await fetch(`/api/pipeline/${taskId}/stop`, { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    fetchTasks();
+                } else {
+                    alert('停止失败: ' + (data.error || 'Unknown error'));
+                }
+            } catch (e) {
+                console.error(e);
+                alert('停止请求失败');
+            }
+        }
+
+        async function retryTask(taskId) {
+            if (!confirm('确定要重新执行这个任务吗？这将从头开始。')) return;
+            try {
+                const res = await fetch(`/api/pipeline/${taskId}/retry`, { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    fetchTasks();
+                } else {
+                    alert('重试失败: ' + (data.error || 'Unknown error'));
+                }
+            } catch (e) {
+                console.error(e);
+                alert('重试请求失败');
+            }
+        }
+
+        async function continueTask(taskId) {
+            if (!confirm('确定要从中断点继续执行吗？')) return;
+            try {
+                const res = await fetch(`/api/pipeline/${taskId}/continue`, { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    fetchTasks();
+                } else {
+                    alert('继续执行失败: ' + (data.error || 'Unknown error'));
+                }
+            } catch (e) {
+                console.error(e);
+                alert('继续请求失败');
+            }
+        }
+
+        // Auto-refresh
+        fetchTasks();
+        setInterval(fetchTasks, 3000);
+    </script>
+</body>
+
+</html>

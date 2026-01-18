@@ -44,6 +44,70 @@ class ContentEnricher:
         self.openrouter_key = OPENROUTER_API_KEY
         self.shopify_token = SHOPIFY_ACCESS_TOKEN
         self.shopify_url = SHOPIFY_STORE_URL
+        # 外链验证缓存
+        self._link_cache = {}
+    
+    # ============================================================
+    # 0. 外链验证
+    # ============================================================
+    
+    def verify_external_link(self, url: str, timeout: int = 5) -> bool:
+        """验证外部链接是否有效（非404）
+        
+        Args:
+            url: 要验证的URL
+            timeout: 超时时间（秒）
+        
+        Returns:
+            True 如果链接有效，False 如果是404或无法访问
+        """
+        # 跳过内部链接（产品链接等）
+        if not url or not url.startswith('http'):
+            return True
+        
+        # 检查缓存
+        if url in self._link_cache:
+            return self._link_cache[url]
+        
+        try:
+            # 使用 HEAD 请求（更快，不下载内容）
+            headers = {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            }
+            response = requests.head(url, headers=headers, timeout=timeout, allow_redirects=True)
+            is_valid = response.status_code < 400
+            self._link_cache[url] = is_valid
+            return is_valid
+        except Exception:
+            # 网络错误，假设链接无效
+            self._link_cache[url] = False
+            return False
+    
+    def clean_invalid_links(self, html: str) -> str:
+        """清理HTML中的无效外链
+        
+        将404链接转换为纯文本，保留锚文本但移除链接
+        """
+        # 匹配所有外部链接
+        pattern = r'<a\s+[^>]*href=["\']?(https?://[^"\'>\s]+)["\']?[^>]*>([^<]+)</a>'
+        
+        def replace_if_invalid(match):
+            url = match.group(1)
+            anchor_text = match.group(2)
+            
+            # 跳过内部链接（Shopify产品链接）
+            if self.shopify_url and self.shopify_url in url:
+                return match.group(0)
+            
+            # 验证链接
+            if self.verify_external_link(url):
+                return match.group(0)  # 保留有效链接
+            else:
+                # 无效链接：保留文本，移除链接
+                print(f"  ⚠️ 移除无效链接: {url}")
+                return anchor_text
+        
+        return re.sub(pattern, replace_if_invalid, html, flags=re.IGNORECASE)
     
     # ============================================================
     # 1. Markdown → HTML 排版
@@ -105,7 +169,7 @@ class ContentEnricher:
                 continue
             
             if index == 0:
-                html += '  <thead><tr style="background:#f5f5f5;">\n'
+                html += '  <thead><tr style="background: #4CAF50; color: white;">\n'
                 for cell in cells:
                     html += f'    <th style="padding:12px; border:1px solid #ddd;">{cell}</th>\n'
                 html += '  </tr></thead>\n  <tbody>\n'
@@ -170,10 +234,27 @@ class ContentEnricher:
         list_type = None
         
         for line in lines:
+            # Checklist items (convert [ ] to checkbox visually)
+            checklist_unchecked = re.match(r'^[-*]\s+\[ \]\s*(.+)$', line)
+            checklist_checked = re.match(r'^[-*]\s+\[x\]\s*(.+)$', line, re.IGNORECASE)
             bullet = re.match(r'^[-*]\s+(.+)$', line)
             number = re.match(r'^\d+\.\s+(.+)$', line)
             
-            if bullet:
+            if checklist_unchecked:
+                if list_type != 'ul':
+                    if list_buf:
+                        processed.append(f'<{list_type}>{"".join(list_buf)}</{list_type}>')
+                    list_buf = []
+                    list_type = 'ul'
+                list_buf.append(f'<li><strong>☐</strong> {checklist_unchecked.group(1)}</li>')
+            elif checklist_checked:
+                if list_type != 'ul':
+                    if list_buf:
+                        processed.append(f'<{list_type}>{"".join(list_buf)}</{list_type}>')
+                    list_buf = []
+                    list_type = 'ul'
+                list_buf.append(f'<li><strong>☑</strong> {checklist_checked.group(1)}</li>')
+            elif bullet:
                 if list_type != 'ul':
                     if list_buf:
                         processed.append(f'<{list_type}>{"".join(list_buf)}</{list_type}>')
@@ -217,7 +298,7 @@ class ContentEnricher:
             elif re.match(r'^__CB\d+__$', p):
                 new_paragraphs.append(p)
             else:
-                new_paragraphs.append(f'<p style="margin:15px 0;line-height:1.8;">{p.replace(chr(10), "<br>")}</p>')
+                new_paragraphs.append(f'<p style="margin: 15px 0; line-height: 1.8;">{p.replace(chr(10), "<br>")}</p>')
         
         content = '\n\n'.join(new_paragraphs)
         
@@ -637,8 +718,13 @@ Return ONLY the search query string. No quotes, no explanation."""
         
         print(f"   🔍 核心匹配词: {core_terms}")
         
-        # 无关内容关键词（n8n原始逻辑）
-        irrelevant_terms = ['rat', 'mouse', 'snake', 'spider', 'car crash', 'gun', 'bullet', 'knife']
+        # 无关内容关键词（扩展版 - 包含游戏、动漫等）
+        irrelevant_terms = [
+            'rat', 'mouse', 'snake', 'spider', 'car crash', 'gun', 'bullet', 'knife',
+            'game', 'gaming', 'anime', 'manga', 'minecraft', 'fortnite', 'genshin',
+            'gameplay', 'walkthrough', 'playthrough', 'twitch', 'streamer',
+            'movie', 'trailer', 'episode', 'season', 'netflix', 'asmr'
+        ]
         
         scored_items = []
         
@@ -747,8 +833,8 @@ Return ONLY the search query string. No quotes, no explanation."""
         # 按分数排序
         scored_items.sort(key=lambda x: x["score"], reverse=True)
         
-        # 筛选：score >= 30 且有主题匹配（完全按照n8n原始逻辑）
-        qualified = [v for v in scored_items if v["score"] >= 30 and len(v["matched_terms"]) > 0]
+        # 筛选：score >= 50 且至少匹配2个核心词（更严格的标准）
+        qualified = [v for v in scored_items if v["score"] >= 50 and len(v["matched_terms"]) >= 2]
         
         # 打印详细调试信息
         print(f"   📊 视频筛选结果: {len(qualified)}/{len(scored_items)} 符合条件")
@@ -936,75 +1022,158 @@ Return ONLY the search query string. No quotes, no explanation."""
     
     def analyze_content(self, html: str) -> Dict:
         """分析内容"""
+        # 简单的内链统计（统计相对路径或已知域名的链接）
+        internal_links = len(re.findall(r'href="(/|https?://(?!www\.google|www\.youtube|en\.wikipedia)[^"]+)"', html))
+        external_links = len(re.findall(r'href="https?://(www\.google|www\.youtube|en\.wikipedia|.*\.gov|.*\.edu)[^"]*"', html))
+        
         return {
             "has_key_takeaways": "Key Takeaways" in html or "关键要点" in html,
             "has_faq": "Frequently Asked Questions" in html or "FAQ" in html or "常见问题" in html,
             "has_definition_box": "What is" in html and "📖" in html,
-            "has_cta_box": "Ready to Help" in html or ("Shop" in html and "btn" in html),
+            "has_cta_box": ("Ready to Help" in html) or ("Shop" in html and "btn" in html),
             "has_author_bio": "About the Author" in html or "PetzyMart Team" in html,
-            "internal_link_count": len(re.findall(r'href="https://[^"]*litterbond\.com', html, re.IGNORECASE)),
-            "external_link_count": len(re.findall(r'href="https?://(?!.*litterbond)', html)),
+            "internal_link_count": internal_links,
+            "external_link_count": external_links,
             "has_comparison_table": "<table" in html and "<th" in html,
             "word_count": len(re.sub(r'<[^>]*>', '', html).split())
         }
     
     def fix_years(self, html: str) -> Tuple[str, List[str]]:
-        """修复过时年份"""
+        """修复过时年份与未来年份"""
         current_year = datetime.now().year
         fixes = []
         
-        # 修复未来年份
+        # 1. 修复未来年份 (Year+1 ~ Year+9)
+        # 例如当前2026，修复2027-2035
         def fix_future(match):
             year = int(match.group(1))
             if year > current_year:
-                fixes.append(f"Fixed future year: {year} → {current_year}")
+                fixes.append(f"Fixed future year: {year} -> {current_year}")
                 return str(current_year)
             return match.group(0)
         
+        # 匹配 202x, 203x ...
         html = re.sub(r'\b(20[2-9]\d)\b', fix_future, html)
         
-        # 修复过时年份 (2022及之前)
+        # 2. 修复过时年份 (2020 ~ CurrentYear-1)
+        # 例如当前2026，修复 2020, 2021, 2022, 2023, 2024, 2025
         def fix_old(match):
             year = int(match.group(1))
-            if year <= 2022:
-                fixes.append(f"Fixed old year: {year} → {current_year}")
+            # 逻辑：如果年份在 2019 < year < current_year，且后面没有跟着月份范围（避免修改 "2020-2025" 这种范围的起始）
+            if 2019 < year < current_year:
+                fixes.append(f"Fixed old year: {year} -> {current_year}")
                 return str(current_year)
             return match.group(0)
         
-        html = re.sub(r'\b(202[0-2])\b(?!\s*[-–]\s*\d{4})', fix_old, html)
+        # 使用宽泛的正则匹配 2020-2029，然后在函数内判断数值
+        html = re.sub(r'\b(202\d)\b(?!\s*[-–]\s*\d{4})', fix_old, html)
         
         return html, fixes
     
-    def add_internal_links(self, html: str, product_url: str, product_name: str = "") -> Tuple[str, int]:
-        """添加内链"""
-        current_count = len(re.findall(r'href="' + re.escape(product_url), html, re.IGNORECASE))
+    def add_internal_links(self, html: str, product_url: str, main_keyword: str = "",
+                          additional_products: List[Dict] = None) -> Tuple[str, int]:
+        """
+        添加内链到产品
+
+        Args:
+            html: HTML内容
+            product_url: 主要产品URL
+            main_keyword: 主关键词
+            additional_products: 额外的产品列表 [{"url": "...", "title": "..."}, ...]
+                           当用户没有指定产品时，用于智能选择相关产品
+
+        Returns:
+            (修改后的HTML, 添加的链接数量)
+        """
+        # 构建可用的产品URL列表
+        available_urls = []
+
+        if product_url and product_url.startswith("http"):
+            available_urls.append(product_url)
+
+        # 添加额外产品的URL
+        if additional_products:
+            for p in additional_products:
+                url = p.get("url", "")
+                if url and url.startswith("http") and url not in available_urls:
+                    available_urls.append(url)
+
+        # 如果没有任何有效URL，返回原HTML
+        if not available_urls:
+            print("   ⚠️ No valid product URLs available for internal linking")
+            return html, 0
+
+        print(f"   🔗 Available product URLs for internal linking: {len(available_urls)}")
+
+        # 计算当前已有的内链数量
+        current_count = 0
+        for url in available_urls:
+            current_count += len(re.findall(r'href="' + re.escape(url), html, re.IGNORECASE))
+
         target_count = 4
-        
+
         if current_count >= target_count:
             return html, 0
-        
+
         links_to_add = target_count - current_count
         added = 0
-        
-        # 关键词替换模式
-        link_patterns = [
-            (r'\b(pet carrier)\b(?![^<]*</a>)', 'pet carrier'),
-            (r'\b(calming diffuser)\b(?![^<]*</a>)', 'calming diffuser'),
-            (r'\b(cat anxiety)\b(?![^<]*</a>)', 'cat anxiety solution'),
-            (r'\b(stress relief)\b(?![^<]*</a>)', 'stress relief'),
-        ]
-        
-        for pattern, anchor in link_patterns:
+
+        # 动态构建关键词模式
+        patterns = []
+
+        # 辅助函数：生成正则
+        def make_pattern(text):
+            return (fr'\b({re.escape(text)})\b(?![^<]*</a>)', text)
+
+        if main_keyword:
+            # 1. 精确匹配主关键词 (e.g., "best cat toys")
+            patterns.append(make_pattern(main_keyword))
+
+            # 2. 核心词提取 (移除 best, top, review, guide, for, 2024 等修饰词)
+            core_words = re.sub(r'\b(best|top|review|guide|vs|for|in|\d{4})\b', '', main_keyword, flags=re.IGNORECASE).strip()
+            core_words = re.sub(r'\s+', ' ', core_words)
+            if len(core_words) > 3 and core_words.lower() != main_keyword.lower():
+                patterns.append(make_pattern(core_words))
+
+            # 3. 单复数变体 (简单处理: 加s)
+            if core_words and not core_words.endswith('s'):
+                patterns.append(make_pattern(core_words + 's'))
+
+        # 4. 通用产品相关词
+        patterns.append(make_pattern("this product"))
+        patterns.append(make_pattern("our recommendation"))
+
+        print(f"   🔍 Linking Patterns: {[p[1] for p in patterns]}")
+
+        # 为每个关键词匹配一个可用的产品URL
+        url_index = 0
+
+        for pattern, anchor in patterns:
             if added >= links_to_add:
                 break
+
+            # 查找并替换（每次只替换1个，循环尝试不同关键词）
             if re.search(pattern, html, re.IGNORECASE):
-                html = re.sub(pattern, f'<a href="{product_url}">{anchor}</a>', html, count=1, flags=re.IGNORECASE)
-                added += 1
-        
+                # 循环使用可用的产品URL
+                target_url = available_urls[url_index % len(available_urls)]
+                url_index += 1
+
+                def repl(match):
+                    return f'<a href="{target_url}">{match.group(1)}</a>'
+
+                new_html, count = re.subn(pattern, repl, html, count=1, flags=re.IGNORECASE)
+                if count > 0:
+                    html = new_html
+                    added += count
+                    print(f"   ✅ Linked '{anchor}' -> {target_url}")
+
         return html, added
     
     def generate_cta_box(self, product_url: str, product_name: str = "our product") -> str:
-        """生成CTA Box"""
+        """生成CTA Box - 只有在提供有效产品URL时才生成"""
+        if not product_url or not product_url.startswith("http"):
+            return ""  # 没有有效URL时不返回CTA
+
         return f'''
 <!-- CTA Box -->
 <div style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border: 2px solid #2196F3; padding: 25px; margin: 30px 0; border-radius: 10px; text-align: center;">
@@ -1137,17 +1306,17 @@ Output ONLY valid JSON in this format:
             return ""
         
         questions = '\n'.join([
-            f'''  <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #eee;">
-    <h3 style="color: #1a73e8; margin-bottom: 8px; font-size: 1.1em;">Q: {f["question"]}</h3>
-    <p style="margin: 0; line-height: 1.7; color: #333;"><strong>A:</strong> {f["answer"]}</p>
-  </div>'''
+            f'''<div style="margin-bottom: 20px;">
+<h3 style="color: #1a73e8; margin-bottom: 8px;">Q: {f["question"]}</h3>
+<p style="margin: 0; line-height: 1.7;"><strong>A:</strong> {f["answer"]}</p>
+</div>'''
             for f in faq_items
         ])
         
         return f'''
 <!-- FAQ Section -->
 <div style="background: #fff; border: 1px solid #e0e0e0; padding: 25px; margin: 30px 0; border-radius: 10px;">
-  <h2 style="margin-top: 0; color: #333;">❓ Frequently Asked Questions</h2>
+  <h2 style="margin-top: 0;">❓ Frequently Asked Questions</h2>
   {questions}
 </div>
 '''
@@ -1199,9 +1368,32 @@ Output ONLY valid JSON in this format:
     def final_seo_assembly(self, html: str, ai_content: Dict, analysis: Dict,
                            cta_box: str, author_bio: str, product_url: str) -> str:
         """最终SEO组装"""
+        # 清理 AI 生成的占位符文本（如 "[Link to product page]" 和图片占位符）
+        placeholder_patterns = [
+            r'\[Link to product page\]',
+            r'\[link to product page\]',
+            r'\[Product Link\]',
+            r'\[product link\]',
+            r'\[Insert product link\]',
+            r'\[链接到产品页面\]',
+            r'\[产品链接\]',
+            r':\s*\[Link to product page\]',  # 冒号后面的占位符
+            # 图片占位符 - 清除所有 *[Image of ...]* 格式
+            r'\*\[Image of [^\]]+\]\*',
+            r'\[Image of [^\]]+\]',
+            # 视频占位符
+            r'\[Video: [^\]]+\]',
+        ]
+        for pattern in placeholder_patterns:
+            # 如果有有效的产品URL，替换为链接；否则删除
+            if product_url and product_url.startswith("http") and "Link to product" in pattern:
+                html = re.sub(pattern, f'<a href="{product_url}">View Product</a>', html, flags=re.IGNORECASE)
+            else:
+                html = re.sub(pattern, '', html, flags=re.IGNORECASE)
+
         # 分割HTML为块
         segments = re.split(r'(</p>|</h[2-4]>)', html, flags=re.IGNORECASE)
-        
+
         blocks = []
         i = 0
         while i < len(segments):
@@ -1209,61 +1401,60 @@ Output ONLY valid JSON in this format:
             close_tag = segments[i + 1] if i + 1 < len(segments) else ''
             blocks.append({"content": content, "close_tag": close_tag})
             i += 2
-        
+
         total_blocks = len(blocks)
-        
+
         # 计算插入位置
         key_takeaways_pos = min(3, int(total_blocks * 0.05))
         definitions_pos = int(total_blocks * 0.25)
         cta_pos = int(total_blocks * 0.85)
-        faq_pos = int(total_blocks * 0.90)
-        
+
         insertions = []
-        
+
         # Key Takeaways
         if not analysis.get("has_key_takeaways") and ai_content.get("key_takeaways"):
             insertions.append({
                 "pos": key_takeaways_pos,
                 "html": self.generate_key_takeaways_html(ai_content["key_takeaways"])
             })
-        
+
         # Definitions
         if not analysis.get("has_definition_box") and ai_content.get("definitions"):
             insertions.append({
                 "pos": definitions_pos,
                 "html": self.generate_definitions_html(ai_content["definitions"])
             })
-        
+
         # CTA Box
         if not analysis.get("has_cta_box") and cta_box:
             insertions.append({"pos": cta_pos, "html": cta_box})
-        
-        # FAQ
-        if not analysis.get("has_faq") and ai_content.get("faq"):
-            insertions.append({
-                "pos": faq_pos,
-                "html": self.generate_faq_html(ai_content["faq"])
-            })
-        
-        # 从后往前插入
+
+        # 从后往前插入 Key Takeaways, Definitions, CTA（FAQ 单独处理）
         insertions.sort(key=lambda x: x["pos"], reverse=True)
-        
+
         for ins in insertions:
             pos = ins["pos"]
             if pos < len(blocks):
                 blocks[pos]["close_tag"] += ins["html"]
-        
+
         html = ''.join([b["content"] + b["close_tag"] for b in blocks])
-        
-        # 添加Author Bio
+
+        # 添加 FAQ（在 Author Bio 之前，文章末尾）
+        if not analysis.get("has_faq") and ai_content.get("faq"):
+            html += self.generate_faq_html(ai_content["faq"])
+
+        # 添加 Author Bio
         if not analysis.get("has_author_bio"):
             html += author_bio
-        
+
         # 添加FAQ Schema
         faq_schema = self.generate_faq_schema(ai_content.get("faq", []))
         if faq_schema:
             html += faq_schema
-        
+
+        # 清理无效外链（404检测）
+        html = self.clean_invalid_links(html)
+
         return html
 
 
@@ -1295,7 +1486,7 @@ def enrich_blog_content(keyword_data: Dict, blog_content: Dict,
     try:
         main_keyword = keyword_data.get("main_keyword", "")
         topic = keyword_data.get("topic", main_keyword)
-        product_url = keyword_data.get("product", "") or "https://litterbond.com/products/multi-cat-calming-diffuser-starter-kit"
+        product_url = keyword_data.get("product", "")
         
         article = blog_content.get("optimized_article", "") or blog_content.get("article", "")
         seo_title = blog_content.get("seo_title", "")
@@ -1344,9 +1535,88 @@ def enrich_blog_content(keyword_data: Dict, blog_content: Dict,
         
         # 年份修复
         html, year_fixes = enricher.fix_years(html)
-        
-        # 内链补充
-        html, links_added = enricher.add_internal_links(html, product_url)
+
+        # 内链补充 - 智能选择相关产品
+        additional_products = []
+
+        # 如果没有指定产品URL，尝试从数据库智能选择相关产品
+        if not product_url or not product_url.startswith("http"):
+            print("\n   🧠 尝试智能选择相关产品用于内链...")
+            try:
+                from cloud_database import CloudDatabase
+                db = CloudDatabase()
+                catalog = db.get_product_catalog()
+
+                if catalog and len(catalog) > 0:
+                    # 使用 AI 从目录中选择 1-2 个最相关的产品
+                    import json
+                    prompt = f"""Task: Select 1-2 most relevant products for internal linking in a blog about "{main_keyword}".
+
+Available Products:
+{chr(10).join([f"- ID: {p['id']}, Title: {p['title']}, Handle: {p.get('handle', '')}, Tags: {p.get('tags', [])}, Collection: {p.get('collection', 'all')}" for p in catalog[:20]])}
+
+Instructions:
+1. Select 1-2 products that are MOST relevant to "{main_keyword}"
+2. Return ONLY valid JSON array
+3. Each product must have: {{"id": 123, "reason": "relevant because..."}}
+
+Output Format (JSON only):
+[
+  {{"id": 123, "reason": "..."}},
+  {{"id": 456, "reason": "..."}}
+]"""
+
+                    messages = [{"role": "user", "content": prompt}]
+                    try:
+                        # 使用快速模型进行选择
+                        import requests
+                        response = requests.post(
+                            "https://openrouter.ai/api/v1/chat/completions",
+                            headers={
+                                "Authorization": f"Bearer {enricher.openrouter_key}",
+                                "Content-Type": "application/json"
+                            },
+                            json={
+                                "model": "google/gemini-2.5-pro",
+                                "messages": messages,
+                                "temperature": 0.3,
+                                "max_tokens": 500
+                            },
+                            timeout=30
+                        )
+                        response.raise_for_status()
+                        result = response.json()
+                        content = result['choices'][0]['message']['content'].strip()
+
+                        # 清理并解析JSON
+                        content = content.replace("```json", "").replace("```", "").strip()
+                        selections = json.loads(content)
+
+                        # 构建产品URL
+                        shopify_domain = os.environ.get("SHOPIFY_STORE", "").replace("https://", "").replace("/", "")
+                        custom_domain = shopify_domain.replace('.myshopify.com', '')
+
+                        for sel in selections[:2]:  # 最多2个产品
+                            prod_id = sel.get("id")
+                            for p in catalog:
+                                if p['id'] == prod_id:
+                                    collection = p.get('collection', 'all')
+                                    handle = p['handle']
+                                    url = f"https://{custom_domain}/collections/{collection}/products/{handle}"
+                                    additional_products.append({
+                                        "url": url,
+                                        "title": p['title']
+                                    })
+                                    print(f"   ✅ Selected: {p['title']} -> {url}")
+                                    break
+
+                    except Exception as e:
+                        print(f"   ⚠️ AI selection failed: {e}")
+
+            except Exception as e:
+                print(f"   ⚠️ Could not fetch product catalog: {e}")
+
+        html, links_added = enricher.add_internal_links(html, product_url, main_keyword, additional_products)
         
         analysis["year_fixes"] = year_fixes
         analysis["links_added"] = links_added
@@ -1361,7 +1631,9 @@ def enrich_blog_content(keyword_data: Dict, blog_content: Dict,
         
         # Step 7: 最终组装
         print("\n📦 Step 7: 最终SEO组装...")
-        cta_box = enricher.generate_cta_box(product_url) if not analysis.get("has_cta_box") else ""
+        # 只在有有效产品URL时生成CTA（避免空链接或无效链接）
+        has_valid_product_url = product_url and product_url.startswith("http")
+        cta_box = enricher.generate_cta_box(product_url) if (has_valid_product_url and not analysis.get("has_cta_box")) else ""
         author_bio = enricher.generate_author_bio() if not analysis.get("has_author_bio") else ""
         
         enriched_html = enricher.final_seo_assembly(
